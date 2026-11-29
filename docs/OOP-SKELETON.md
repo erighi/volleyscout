@@ -319,6 +319,10 @@ Not part of it: the grade settings screen and its saving (`saveScale`, `resetSca
 
 **ScorerView, slice 2** (migrated in 1.65.8, views): the step pages. `static showStep`, `openMatch`, `goStep`, `matchRO`, `rosterRO`, `tossRO`, `lockedM`, each with `d` first. `scDep()` got the extra keys `steps, stepsDone, stepHead, crumbs, editLocked, roNote, roLine, teamSigned, sigSvg, tossText, sttOf, hdf, openStep{match,roster,toss,lineup,board,sheet,log}, openSign`. `for-ScorerView.js` keeps one-line wrappers under the old names. Checked by `tests/t177.js` and `tests/fuzz_scorersteps.js`.
 
+**ScorerView, slice 3** (migrated in 1.65.9, views): the four pages. `static matchesView(d)` (the match list and the dispatch of the open step; was `scorerMatches`), `rosterView(d)` (was `rosterViewS`), `tossView(d)`, `lineupView(d)`. `d` adds `smForm, boardView, sheetView, logView, signView, setView, stepSoon, bySt, tossLine, sideInfo, lineupDone, spie, libLine, tcol, sgPad, sheetHtml` (what the old code still owns); the domain classes (`CourtSides`, `SetPlay`, `Lineup`, `Captaincy`, `Roster`, `RuleSet`, `Crumbs`, `Fmt`, `Html`) are called directly. `for-ScorerView.js` keeps the one-line wrappers `scorerMatches`, `rosterViewS`, `tossView`, `lineupView`. Checked by `tests/t178.js` and `tests/fuzz_scorerpages.js`.
+
+**ScorerView, slice 4** (migrated in 1.66.1, views): the scoreboard. `static boardView(d)` (19 KB: the redirects to the match list, the tie-break toss and the line-up page; the change of courts, timeout, substitution, remove-points, end-of-set, remark, end-of-match, set-forfeit and five-player dialogs; the board in its states). `d` adds `winner, matchWinner, eKey, cnt, setsWon, finSets, finWinner, finTxt, ffResult, pn, toMax, save`; the domain classes (`SetPlay`, `CourtSides`, `RuleSet`, `TimeoutRules`, `PieView`, `Crumbs`, `Html`) are called directly. `for-ScorerView.js` keeps the one-line wrapper `boardView`. Checked by `tests/t180.js` and `tests/fuzz_scorerboard.js`; the 1.66.0 change (only the requesting team's pie and the player list while a substitution is open) is part of this method, checked by `tests/t179.js`.
+
 
 ### app
 

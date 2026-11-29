@@ -47,6 +47,12 @@
 >
 > **Done in 1.64.7:** SettingsPage, the first ui class. `legacy.js` keeps `lvlHead`, `toggleLM`, `settingsParts`, `settingsPage`, `settingsView` and `scorerSettings` as short calls. Next in the order: the other ui classes, then CoachView and ScorerView.
 >
+> **Done in 1.66.1:** ScorerView slice 4 (the scoreboard `boardView`; no change in behaviour). `for-ScorerView.js` keeps the one-line wrapper `boardView`; `scDep()` has 12 more keys. Next slice: `libLine`, `signView`, `scSetView`, `openBoard`, `openSign`, `scPn`, then `scSub`/`scTo`/`scLeave`. ScorerView is not finished.
+>
+> **Changed in 1.66.0 (owner's request, a change in behaviour):** while a substitution is open on the score table scoreboard, only the requesting team's pie and the substitution panel (player list) are shown. The other team's column, the point, remove-point, substitution and timeout buttons, remark, end set, undo and the five-player card are hidden; cancel, confirm or the end of the set brings the whole board back. Code: `col` in `boardView` (still in `for-ScorerView.js`); tests `t179.js` (new), `t145.js` (two assertions updated), golden group `scorer.view.subpanel` re-recorded.
+>
+> **Done in 1.65.9:** ScorerView slice 3 (the four pages: the match list with the dispatch of the open step, the roster page, the toss page and the line-up page; no change in behaviour). `for-ScorerView.js` keeps one-line wrappers `scorerMatches`, `rosterViewS`, `tossView`, `lineupView`; `scDep()` has the extra keys for the views and helpers the old code still owns. Next slice: `libLine`, `signView`, `scSetView`, `boardView`, `scSub`/`scTo`/`scLeave`. ScorerView is not finished.
+>
 > **Done in 1.65.8:** ScorerView slice 2 (the step pages: `showStep`, `openMatch`, `goStep`, `matchRO`, `rosterRO`, `tossRO`, `lockedM`; no change in behaviour). `for-ScorerView.js` keeps one-line wrappers under the old names; `scDep()` has the extra keys for the steps. Next slice: `scorerMatches`, `rosterViewS`, `tossView`, `lineupView`. ScorerView is not finished.
 >
 > **Done in 1.65.7:** ScorerView slice 1 (the substitution, timeout and leave dialogs of the scoreboard; no change in behaviour). `for-ScorerView.js` keeps `scDep()` and one-line wrappers `scSubAsk`, `scSubPick`, `scSubCancel`, `scSubConfirm`, `scToAsk`, `scToCancel`, `scToConfirm`, `scLvOpen`, `scLvWho`, `scLvBack`, `scLvReason`; `scSub`, `scTo`, `scLeave` stay. Next slice: step pages. ScorerView is not finished.
