@@ -223,19 +223,27 @@ Not part of it: the grade settings screen and its saving (`saveScale`, `resetSca
 
 `legacy.js` keeps `Organiser.load()` at the old place, `orgLogoOk`, `orgSetName`, `orgClearLogo` (clear, then `render()`), `orgPickLogo` (`render` and `alert` as the two functions) and `orgBody` (the settings group html, called through `settingsParts`). `ORG`, `ORGK` and `orgSave` are gone.
 
-**PieView**: The line-up pie: geometry, slice, number, lock, replaced numbers. Already shared (pieGeom, pieSlice, pieCorner, pieSvg) with two adapters (coach, score table).
+**PieView** (migrated in 1.65.4): The line-up pie, a circle of six slices (positions 1 to 6), shared by the coach Line-up card and the score table's line-up, toss and substitution steps. The geometry, the slice, the number, the lock and replaced-number mark, the P label and the click attributes live here once; the two pies only decide what each slice shows.
 
-* `static svg(slices, label)`
-* `static slice(geometry, options)`
-* `static forCoach(match, set, options)`
-* `static forScorer(team, set, options)`
+* `static R`, `static C`, `static F`, `static ANG`, `static ROLES`: radius, centre, font, angle of each position, role letters.
+* `static geom(p)`, `static lock(x, y, c)`, `static corner(G, c, tc)`, `static slice(G, c)`, `static svg(inner, label)`: the drawing parts (the label of `svg` and the label of a slice are not escaped here, the caller does it).
+* `static forCoach(m, cur, hl, ro, dots, was, rl, ex, pick)`: the coach pie (service dots, replaced players, libero, five players, substitution picking, selected position `pick`).
+* `static forScorer(m, t, set, o)`: the score table pie; `o` = `ro, serving, pos, five, sx, ax, cn, bp, colour`. The captain and five-player defaults come from `Captaincy.onCourt` and `Lineup.fiveInSet`.
+* `static subMarks(t, st)`: the substitution marks of a team (a substitute shows the starter replaced; a starter who came back shows the substitute and a lock).
 
-**SignaturePad**: Drawing a signature and keeping it as a vector path.
+`legacy.js` keeps one-line wrappers `pie` (passes `S.pick`), `spie` (passes `S.bp` and `tcol(t)`) and `scSubMarks`. **`pieBox` and `scoutPie` stay in legacy until `CoachView`**: they are the panel around the coach pie (libero, substitution and view buttons) and read the screen state and many helpers. Checked by `tests/t174.js` and `tests/fuzz_pieview.js`.
 
-* `static html(id, label)`
-* `static bind()` (attach the drawing events)
-* `static clear(id)`
-* `static save(id)`
+**SignaturePad** (migrated in 1.65.2): Drawing a signature with a finger or stylus as an SVG path, and showing a saved signature on the screen and on the scoresheet (score table only).
+
+* `static W`, `static H`: size of the drawing area (300 x 100).
+* `static view(sig, sheet)`: a saved signature as an svg (sheet 1 or 2: the scoresheet heights).
+* `static pad(d)`: the drawing area with the path drawn so far.
+* `static enough(d)`, `static record(d, at)`: the check before saving (a stroke and 40 characters) and the saved shape `{w, h, d, at}`.
+* `static signName(m, k)`: who signs at the end of the match (captains, referees, scorer).
+* `static rosterCard(name, t, sig, d)`, `static finalCard(label, k, req, sig, d, locked)`: the signature cards; `d` is the path being drawn, or null to show the saved signature.
+* `static bind(svg, state)`: the pointer events; `state()` gives the signature being drawn, read at every stroke.
+
+`legacy.js` keeps one-line wrappers `SGW`, `SGH`, `sigSvg`, `sgBind`, `scSignName`, and keeps `sgPad`, `signPad` (they pick the signature being drawn from the screen state), `sgClear`, `sgRedo`, `sgSave`, `sgStartE`, `sgCancelE`, `sgSaveE` (they change the match or the screen and redraw; they move with `ScorerView`). Checked by `tests/t172.js` and `tests/fuzz_signaturepad.js`.
 
 **Crumbs** (migrated in 1.65.0, ui): The steps at the top of a match in the score table view, in this order: Match, Roster, Toss, Line-up, then the tie-break toss, one entry per played set and the signatures when there are any, then the Scoreboard (**always the last step before the Scoresheet**, a change of 1.65.0: it used to come right after the Line-up), the Scoresheet button and the Log button; and the rule about when the first steps can no longer be edited. Which steps are done depends on the roster and line-up checks, which the old code still owns, so the caller works them out and passes `done`: the six flags from `done()`. Going to a step (`showStep`, `goStep`, `openMatch`) changes the screen state and opens screens, so it stays with the old code until `ScorerView` exists. The skeleton's `html`, `go` and `isLocked` became the methods below.
 
@@ -245,22 +253,37 @@ Not part of it: the grade settings screen and its saving (`saveScale`, `resetSca
 
 `legacy.js` keeps short calls with the old names (`STEPS`, `boardStarted`, `stepsDone`, `editLocked`, `crumbs`, `stepHead`, `stepSoon`, `roLine`, `roNote`, `startedTxt`, `fitCrumbs`, `lockedM`), the navigation (`showStep`, `goStep`, `openMatch`) and the read-only pages (`matchRO`, `rosterRO`, `tossRO`), which go with `ScorerView`. `DOCIC` is gone.
 
-**TacticalBoard**: The white court tactical board with drawing tools.
+**TacticalBoard** (migrated in 1.65.3): The white court tactical board with drawing tools (coach view). A full-screen layer: drag the players and the ball, draw with pen or arrows in four colours, undo, clear, reset players; follows the app theme; saved on the device (Store key `board`). The state of the open board is the static field `_st` (`b` the board, `el` the layer, `nums` the function that gives the home numbers).
 
-* `static open()`
-* `static close()`
-* `static draw(tool)`
+* `static KEY`, `static COLOURS`, `static HOME`: the storage key, the four colours, the home places of positions 1 to 6.
+* `static ink1(c)`: a colour as drawn (black turns light in the dark theme).
+* `static tokens(nums)`, `static load(nums)`, `static save()`: the players and the ball in their home places (`nums`: numbers of the home players in positions 1 to 6), the saved board over them, saving.
+* `static open(nums)`, `static close()`, `static isOpen()`, `static onKey(e)`: `nums()` gives the numbers; Escape closes.
+* `static draw()`, `static ink()`, `static token(id)`, `static bind()`: the court, the drawings, one player, and the pointer events (drag, pen, arrow; an arrow of 12 or less is not kept).
+* `static tool(k)`, `static colour(c)`, `static undo()`, `static clear()`, `static reset()`: the buttons.
 
-**Scoresheet**: The A5 landscape scoresheet built from the match data.
+`legacy.js` keeps `tbNums` (the numbers of the home players on court, from the current match) and one-line wrappers `openTB`, `closeTB`, `tbTool`, `tbCol`, `tbUndo`, `tbClear`, `tbReset`. Checked by `tests/t173.js` and `tests/fuzz_tacticalboard.js`.
 
-* `constructor(match, organiser)`
-* `html()` (the whole sheet)
-* `fit()` (scale to the screen and the printer)
+**Scoresheet** (migrated in 1.65.5, ui): The A5 landscape scoresheet built from the match data, for the score table view. `new Scoresheet(m, dep).html()`; `m` is the match, `dep` is `{state(i), mvp()}`: the replayed state of set `i` and the MVP text (both still in `legacy.js` as `scState` and `mvpTxt`; they go with `ScorerView`). The class calls `CourtSides`, `RuleSet`, `SetPlay.count`, `SignaturePad.view`, `Organiser`, `Fmt` and `Html` directly.
 
-**RuleEditor**: The form to create and edit a rule set; same form in both views.
+* `html()` (the whole sheet), `header()` (the organiser cell, venue, match, court, referee team, date and time)
+* roster side: `players(t)`, `liberos(t)`, `cell`, `rosterTable()`, `resultTable()`, `remarksTable()`
+* set tables: `startTime(i)`, `endTime(i)`, `setTitle(i)`, `order(n)`, `serving(n)`, `teamCell`, `limit`, `half`, `gcells`, `label`, `grid(n, q)`, `setTeams`, `setTables()` (two sets per table, the tie break split in three team blocks)
+* `static GROUP`, `static XS`: the printed strip I to VI and POINTS, the cross
+* `static fitPt(txt, w, max, min, lines)`: the font size (pt) that fits a name in the cell
+* `static fitNames()`, `static fitRight()`, `static fit()`: shrink names that overflow, shrink the row height of the right-hand tables (at most 6 passes, not below 2.2 mm), scale the sheet to the screen
 
-* `static form(ruleSet)`
-* `static list()` (rule sets as cards)
+`legacy.js` keeps `sheetHtml(m)` (builds the class with `dep`), the one-line wrappers `fitNames`, `fitRight`, `fitSheet` (the resize and beforeprint listeners stay), and `openSheet`, `sheetView` (they change the screen; they move with `ScorerView`). Checked by `tests/t175.js` and `tests/fuzz_scoresheet.js`.
+
+**RuleEditor** (migrated in 1.65.1): The rule set cards of the Tournament rules group and the form to create and edit a rule set; the same in both views. Static methods that return html or plain data; the rule set being edited is the plain copy `d` kept in the screen state (`S.rd`).
+
+* `static blank()`: the plain data of a new rule set (the defaults of `RuleSet.blank()`).
+* `static copyOf(rule)`: a copy to edit, every setting filled in (`RuleSet.editable()`).
+* `static list(all, builtIds)`: one card per rule set (built-in ones have no Edit button) and the Create rule set button.
+* `static sync(d)`: reads the typed values of the form into `d` (trim, limits: 0 to 9 timeouts, 0 to 99 substitutions, 6 to 30 players, 0 to 6 liberos, empty means the default); does nothing when the form is not on the page.
+* `static form(d)`: the form; an edit form (with Delete) when `d` has an id.
+
+`legacy.js` keeps one-line wrappers `rulesHtml`, `RD0`, `editRule`, `syncRule`, `ruleForm`, and keeps `newRule`, `ruleCount`, `saveRule`, `delRule`, which change the screen state, show messages and redraw (they move with the views). Checked by `tests/t171.js` and `tests/fuzz_ruleeditor.js`.
 
 **SettingsPage** (migrated in 1.64.7, the first ui class): Builds the Settings page, and the small scouting level menu on the Scout page. The page is a list of groups (Appearance, Scouting, Organiser, Tournament rules, Grades, Backup and transfer); every group says in which views it is shown (`'coach'` or `'scorer'`). To show a group in another view, add that view to its list; nothing is rebuilt. The groups that live in classes read them directly (`Theme`, `Settings`, `Feedback`, `Organiser`). What the old code still owns comes in as `parts`: `{sopen, gopen, org(), rules(), ruleCount(), skills, scale(skill), glyph(grade)}`: which groups and grade lists are open (screen state), the organiser and rule set groups, the skill names, the grades of a skill and the grade symbol. The strings call the old handlers (`setTheme`, `setLayout`, `setDefMode`, `setFx`, `setMode`, `toggleLM`, `exportData`, `pickImport`, `importFile`, `saveScale`, `resetScale`, `changeView`). The skeleton's `html` and `group` became `page` and `groups`.
 
@@ -291,6 +314,10 @@ Not part of it: the grade settings screen and its saving (`saveScale`, `resetSca
 
 * `tabs()` (Matches, Tournaments, Rules, Settings)
 * `settingsGroups()` (['app','org','bak'])
+
+**ScorerView, slice 1** (migrated in 1.65.7, views): the three scoreboard dialogs. `static cur(d)`, `subAsk`, `subPick`, `subCancel`, `subConfirm`, `toAsk`, `toCancel`, `toConfirm`, `lvOpen`, `lvWho`, `lvBack`, `lvReason`, each with `d` first; `d` = `{ui, lib, render, state, subOpts, toLeft, capNeed, sub, to, leave}` (what the old code still owns). `src/legacy/for-ScorerView.js` keeps `scDep()` and one-line wrappers `scSubAsk` ... `scLvReason`; `scSub`, `scTo`, `scLeave` (they change the match) stay until a later slice.
+
+**ScorerView, slice 2** (migrated in 1.65.8, views): the step pages. `static showStep`, `openMatch`, `goStep`, `matchRO`, `rosterRO`, `tossRO`, `lockedM`, each with `d` first. `scDep()` got the extra keys `steps, stepsDone, stepHead, crumbs, editLocked, roNote, roLine, teamSigned, sigSvg, tossText, sttOf, hdf, openStep{match,roster,toss,lineup,board,sheet,log}, openSign`. `for-ScorerView.js` keeps one-line wrappers under the old names. Checked by `tests/t177.js` and `tests/fuzz_scorersteps.js`.
 
 
 ### app

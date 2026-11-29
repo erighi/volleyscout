@@ -47,6 +47,22 @@
 >
 > **Done in 1.64.7:** SettingsPage, the first ui class. `legacy.js` keeps `lvlHead`, `toggleLM`, `settingsParts`, `settingsPage`, `settingsView` and `scorerSettings` as short calls. Next in the order: the other ui classes, then CoachView and ScorerView.
 >
+> **Done in 1.65.8:** ScorerView slice 2 (the step pages: `showStep`, `openMatch`, `goStep`, `matchRO`, `rosterRO`, `tossRO`, `lockedM`; no change in behaviour). `for-ScorerView.js` keeps one-line wrappers under the old names; `scDep()` has the extra keys for the steps. Next slice: `scorerMatches`, `rosterViewS`, `tossView`, `lineupView`. ScorerView is not finished.
+>
+> **Done in 1.65.7:** ScorerView slice 1 (the substitution, timeout and leave dialogs of the scoreboard; no change in behaviour). `for-ScorerView.js` keeps `scDep()` and one-line wrappers `scSubAsk`, `scSubPick`, `scSubCancel`, `scSubConfirm`, `scToAsk`, `scToCancel`, `scToConfirm`, `scLvOpen`, `scLvWho`, `scLvBack`, `scLvReason`; `scSub`, `scTo`, `scLeave` stay. Next slice: step pages. ScorerView is not finished.
+
+> **Done in 1.65.6:** `legacy.js` split by destination class into `src/legacy/for-<Class>.js` (37 files, text of every piece unchanged, order kept inside each file; `S` now sits with `UiState`; the start-up statements sit with the data they read). `index.html` and `sw.js` list the files in a load order that keeps every piece that runs at load after the pieces it uses. No change in behaviour. Next: `ScorerView`.
+
+> **Done in 1.65.5:** Scoresheet (the A5 sheet: header, roster table, set tables, result table, remarks, and the fitting to screen and printer; no change in behaviour). `legacy.js` keeps `sheetHtml` (builds the class with the replayed set state and the MVP text), one-line wrappers `fitNames`, `fitRight`, `fitSheet`; `openSheet` and `sheetView` stay until `ScorerView`.
+
+> **Done in 1.65.4:** PieView (the shared pie drawing, the coach pie, the score table pie, the substitution marks; no change in behaviour). `legacy.js` keeps one-line wrappers `pie`, `spie`, `scSubMarks`; `pieBox` and `scoutPie` (the panel around the coach pie) stay until `CoachView`.
+
+> **Done in 1.65.3:** TacticalBoard (the whole board: court, players, drawing, saving; no change in behaviour). `legacy.js` keeps `tbNums` (home numbers on court) and one-line wrappers `openTB`, `closeTB`, `tbTool`, `tbCol`, `tbUndo`, `tbClear`, `tbReset`.
+
+> **Done in 1.65.2:** SignaturePad (showing and drawing signatures, the signature cards; no change in behaviour). `legacy.js` keeps one-line wrappers `SGW`, `SGH`, `sigSvg`, `sgBind`, `scSignName`, `sgPad`, `signPad`; the actions `sgClear`, `sgRedo`, `sgSave`, `sgStartE`, `sgCancelE`, `sgSaveE` stay until `ScorerView`.
+
+> **Done in 1.65.1:** RuleEditor (the rule set cards and the rule set form; no change in behaviour). `legacy.js` keeps one-line wrappers `rulesHtml`, `RD0`, `editRule`, `syncRule`, `ruleForm`; `newRule`, `ruleCount`, `saveRule` and `delRule` stay until the views are classes.
+
 > **Done in 1.65.0:** Crumbs (the step bar, step flags and edit lock), with one change of behaviour: the Scoreboard entry is now always the last step before the Scoresheet (golden master re-recorded: 8 groups, only the bar order differs). Going to steps and the read-only step pages stay in `legacy.js` until `ScorerView`. Next: the other ui classes, then CoachView and ScorerView.
 
 Where every piece of the current code (`src/legacy/legacy.js`) would go. This is a **proposal**: edit the lists in `classify.js` (or tell me) and it is regenerated.
@@ -81,17 +97,17 @@ Where every piece of the current code (`src/legacy/legacy.js`) would go. This is
 | Theme | infra | 4 | 0.6 | 0 |
 | Feedback | infra | 2 | 0.3 | 0 |
 | Organiser | infra | 5 | 1.0 | 0 |
-| PieView | ui | 15 | 8.7 | 0 |
-| SignaturePad | ui | 13 | 4.9 | 0 |
+| PieView | ui | 5 | 3.1 | 0 |
+| SignaturePad | ui | 13 | 2.6 | 0 |
 | Crumbs | ui | 11 | 1.8 | 0 |
-| TacticalBoard | ui | 19 | 6.8 | 0 |
-| Scoresheet | ui | 7 | 12.5 | 0 |
-| RuleEditor | ui | 6 | 6.3 | 0 |
+| TacticalBoard | ui | 1 | 0.3 | 0 |
+| Scoresheet | ui | 6 | 0.8 | 0 |
+| RuleEditor | ui | 6 | 0.3 | 0 |
 | SettingsPage | ui | 5 | 1.1 | 0 |
 | Screen | views | 0 | 0.0 | 0 |
 | View | views | 0 | 0.0 | 0 |
 | CoachView | views | 47 | 46.8 | 45 |
-| ScorerView | views | 25 | 35.6 | 24 |
+| ScorerView | views | 25 | 35.6 | 24 | (slice 1 done: dialogs)
 | UiState | app | 0 | 0.0 | 0 |
 | Router | app | 0 | 0.0 | 0 |
 | App | app | 15 | 3.1 | 0 |
