@@ -51,8 +51,7 @@ function scReopen(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m)return;const i=m.
 function scNextSet(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m)return;const i=m.cur||0,set=bset(m);if(!set.end||scMatchWinner(m)||m.sets.length>i+1)return;
   m.sets.push({lu:{a:[null,null,null,null,null,null],b:[null,null,null,null,null,null]},on:false,pts:[]});m.cur=i+1;S.bp=null;S.sdis=null;S.mv.step='lineup';saveSM();render();scrollTo(0,0)}
 const scQ=set=>SetPlay.order(set);
-function scSub(t,out,inn,cap){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||(t!=='a'&&t!=='b'))return;const set=bset(m);if(!SetPlay.isOpen(m,set))return;const o=scSubOpts(m,set,t,scState(m,m.cur||0));
-  if(!o.outs.includes(String(out))||!(o.ins[String(out)]||[]).includes(String(inn)))return;const cn=scCapNeed(m,t,scState(m,m.cur||0),out,inn);if(cn.need&&!(cap!=null&&cn.opts.includes(String(cap))))return;(set.subs=set.subs||[]).push(Object.assign({t,out:String(out),inn:String(inn),at:(set.pts||[]).length,q:scQ(set)},cn.need?{cap:String(cap)}:{}));saveSM();scLog(m,m.cur||0,{k:'sub',t,out:String(out),inn:String(inn),sc:scSc(m,m.cur||0),left:Math.max(0,scSubMax(m)-set.subs.filter(e=>e.t===t).length),cap:cn.need?String(cap):undefined});render()}
+function scSub(t,out,inn,cap){ScorerView.sub(scDep(),t,out,inn,cap)}
 /* remove points from a team (rotation fault found a few points later): the team's last n points are taken out of the log wherever they are; timeouts, substitutions and five-player entries stay, moved back so that they keep their place among the remaining points */
 function scRemoveAsk(t){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||(t!=='a'&&t!=='b'))return;const set=bset(m);if(!SetPlay.isOpen(m,set)||!scState(m,m.cur||0).pts[t])return;S.rpq={id:m.id,t,n:1};render();const b=document.getElementById('rp-c');if(b)b.focus()}
 function scRemoveN(d){const q=S.rpq,m=q&&S.sm.find(x=>x.id===q.id);if(!m)return;const mx=scState(m,m.cur||0).pts[q.t];q.n=Math.max(1,Math.min(mx,q.n+d));render();const b=document.getElementById(d<0?'rp-less':'rp-more');if(b)b.focus()}
@@ -60,10 +59,8 @@ function scRemoveCancel(){const t=S.rpq&&S.rpq.t;S.rpq=null;render();const b=t&&
 function scRemoveConfirm(){const q=S.rpq;S.rpq=null;if(!q){render();return}scRemove(q.t,q.n);const b=document.getElementById('rp-btn-'+q.t);if(b&&!b.disabled)b.focus()}
 function scRemove(t,n){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||(t!=='a'&&t!=='b'))return;const set=bset(m);if(!SetPlay.isOpen(m,set))return;const sc0=scSc(m,m.cur||0),k=SetPlay.removePoints(set,t,n);if(!k)return;
   saveSM();scLog(m,m.cur||0,{k:'remove',t,n:k,sc0,sc:scSc(m,m.cur||0)});render()}
-function scTo(t){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||(t!=='a'&&t!=='b'))return;const set=bset(m);if(!SetPlay.isOpen(m,set)||scToLeft(m,set,t)<1)return;(set.tos=set.tos||[]).push({t,at:(set.pts||[]).length,q:scQ(set)});saveSM();scLog(m,m.cur||0,{k:'timeout',t,sc:scSc(m,m.cur||0),left:scToLeft(m,set,t)});render()}
-function scLeave(t,num,reason,cap){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||!m.rule||!ruleFive(m.rule)||(t!=='a'&&t!=='b'))return;const set=bset(m);if(!SetPlay.isOpen(m,set))return;
-  const st=scState(m,m.cur||0);if(st.five[t]||!st.pos[t].some(x=>x!=null&&String(x)===String(num)))return;
-  const cn=scCapNeed(m,t,st,num,null);if(cn.need&&!(cap!=null&&cn.opts.includes(String(cap))))return;(set.f5m=set.f5m||[]).push(Object.assign({t,at:(set.pts||[]).length,lost:num,reason:reason||'Injury',q:Date.now()},cn.need?{cap:String(cap)}:{}));S.lv=null;saveSM();scLog(m,m.cur||0,{k:'five',t,lost:num,reason:reason||'Injury',sc:scSc(m,m.cur||0)});render()}
+function scTo(t){ScorerView.to(scDep(),t)}
+function scLeave(t,num,reason,cap){ScorerView.leave(scDep(),t,num,reason,cap)}
 function scPt(t){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||(t!=='a'&&t!=='b'))return;const set=bset(m);if(!SetPlay.isOpen(m,set))return;(set.pts=set.pts||[]).push(t);saveSM();{const i=m.cur||0,x=scState(m,i);scLog(m,i,{k:'point',t,sc:[x.pts.a,x.pts.b],sv:x.srv,gh:x.gh||null})}render();{const b=document.getElementById('sw-c');if(b)b.focus()}}
 const scCanUndo=set=>SetPlay.canUndo(set);
 function scSwapOk(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m)return;const i=m.cur||0,set=bset(m);if(!tbSwapped(m,i))return;set.swk=tbSwapAt(m,i);saveSM();const x=scState(m,i);scLog(m,i,{k:'swap',t:set.pts[set.swk-1],sc:[x.pts.a,x.pts.b]});render()}
