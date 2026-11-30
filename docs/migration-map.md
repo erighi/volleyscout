@@ -47,6 +47,10 @@
 >
 > **Done in 1.64.7:** SettingsPage, the first ui class. `legacy.js` keeps `lvlHead`, `toggleLM`, `settingsParts`, `settingsPage`, `settingsView` and `scorerSettings` as short calls. Next in the order: the other ui classes, then CoachView and ScorerView.
 >
+> **Done in 1.66.3:** ScorerView slice 6 (`scSub`, `scTo`, `scLeave`; no change in behaviour). `for-SetPlay.js` keeps one-line wrappers under the old names; `scDep()` has 1 more key (`sc`). Next slice: the scoring actions that change the screen (`scPt`, `scUndo`, `scRemove*`, `scEnd*`, `scNextSet`, `scReopen`, `scFin*`, `scSwapOk`, `scRem*`, `scMvp`). ScorerView is not finished.
+>
+> **Done in 1.66.2:** ScorerView slice 5 (`libLine`, `scPn`, `openBoard`, `openSign`, `openSetView`, `signView`, `scSetView`; no change in behaviour). `for-ScorerView.js` keeps one-line wrappers under the old names; `scDep()` has 3 more keys. Next slice: `scSub`, `scTo`, `scLeave` and the other screen-changing actions of the scoreboard (`scPt`, `scUndo`, `scEnd*`, `scRem*`, `scFin*`). ScorerView is not finished.
+>
 > **Done in 1.66.1:** ScorerView slice 4 (the scoreboard `boardView`; no change in behaviour). `for-ScorerView.js` keeps the one-line wrapper `boardView`; `scDep()` has 12 more keys. Next slice: `libLine`, `signView`, `scSetView`, `openBoard`, `openSign`, `scPn`, then `scSub`/`scTo`/`scLeave`. ScorerView is not finished.
 >
 > **Changed in 1.66.0 (owner's request, a change in behaviour):** while a substitution is open on the score table scoreboard, only the requesting team's pie and the substitution panel (player list) are shown. The other team's column, the point, remove-point, substitution and timeout buttons, remark, end set, undo and the five-player card are hidden; cancel, confirm or the end of the set brings the whole board back. Code: `col` in `boardView` (still in `for-ScorerView.js`); tests `t179.js` (new), `t145.js` (two assertions updated), golden group `scorer.view.subpanel` re-recorded.
