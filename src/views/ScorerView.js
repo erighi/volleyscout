@@ -10,7 +10,8 @@
  * Moved here (1.66.2, slice 5): libLine and pn (pure helpers), openBoard, openSign, openSetView, signView, setView.
  * Moved here (1.66.1, slice 4): the scoreboard, boardView.
  * Moved here (1.65.9, slice 3): the four pages: matchesView (was scorerMatches), rosterView (was rosterViewS), tossView, lineupView.
- * Still in legacy, proposed to move here (scSub, scTo, scLeave and the screen-changing actions of the scoreboard).
+ * Moved here (1.66.4, slice 7a): the set actions: endAsk, setEndAsk, setFf*, endCancel, endConfirm, reopen, nextSet, removeAsk, removeN, removeCancel, removeConfirm, remove, pt, swapOk, undo.
+ * Still in legacy (slice 7b): the match-finish actions scRem*, scFin*, scMvp.
  */
 class ScorerView extends View {
   /* the open match of the score table (throws like the old code when no match is open) */
@@ -157,6 +158,35 @@ class ScorerView extends View {
   static leave(d, t, num, reason, cap) {const m=d.lib.scoreMatches.find(x=>x.id===d.ui.mv.id);if(!m||!m.rule||!new RuleSet(m.rule).fivePlayerAllowed()||(t!=='a'&&t!=='b'))return;const set=SetPlay.current(m);if(!SetPlay.isOpen(m,set))return;
   const st=d.state(m,m.cur||0);if(st.five[t]||!st.pos[t].some(x=>x!=null&&String(x)===String(num)))return;
   const cn=d.capNeed(m,t,st,num,null);if(cn.need&&!(cap!=null&&cn.opts.includes(String(cap))))return;(set.f5m=set.f5m||[]).push(Object.assign({t,at:(set.pts||[]).length,lost:num,reason:reason||'Injury',q:Date.now()},cn.need?{cap:String(cap)}:{}));d.ui.lv=null;d.save();new ActionLog(m).add(m.cur||0,{k:'five',t,lost:num,reason:reason||'Injury',sc:d.sc(m,m.cur||0)});d.render()}
+
+  /* the scoring actions that change the screen (1.66.4, slice 7a: set actions); `d` also has {winner, matchWinner, eKey, ffResult, swapped, swapAt, finAsk, finConfirm} */
+  static endAsk(d) {d.ui.sdis=null;d.render();const b=document.getElementById('se-c');if(b)b.focus()}
+  static setEndAsk(d) {const m=ScorerView.cur(d);if(!m||m.fin)return;const i=m.cur||0,set=SetPlay.current(m);if(!set.on||set.end)return;if(d.winner(m,i)){ScorerView.endAsk(d);return}d.ui.sfq={id:m.id,reason:null};d.render();const b=document.getElementById('sf-c');if(b)b.focus()}
+  static setFfPick(d, f) {const q=d.ui.sfq;if(!q||(f!=='a'&&f!=='b'&&f!=='susp'))return;q.reason=f;d.render();const b=document.getElementById('sf-r-'+f);if(b)b.focus()}
+  static setFfCancel(d) {d.ui.sfq=null;d.render()}
+  static setFfMatch(d) {d.ui.sfq=null;d.finAsk()}
+  static setFfConfirm(d) {const q=d.ui.sfq,m=q&&d.lib.scoreMatches.find(x=>x.id===q.id);if(!m||m.fin||(q.reason!=='a'&&q.reason!=='b'&&q.reason!=='susp'))return;const i=m.cur||0,set=SetPlay.current(m);if(!set.on||set.end)return;
+    if(q.reason==='susp'){d.ui.sfq=null;d.ui.mfq={id:m.id,reason:'susp'};d.finConfirm();return}
+    const r=d.ffResult(m,i,q.reason);set.end={ts:Date.now(),a:r.a,b:r.b,w:r.w,ff:r.f};d.ui.sdis=null;d.ui.sfq=null;const mw=d.matchWinner(m);
+    d.save();new ActionLog(m).add(i,{k:'end',w:r.w,sc:[r.a,r.b],mw:mw||null,ff:r.f});if(mw)d.ui.mfq={id:m.id,reason:'win'};d.render();scrollTo(0,0)}
+  static endCancel(d) {const m=ScorerView.cur(d);if(m)d.ui.sdis=d.eKey(m,m.cur||0);d.render()}
+  static endConfirm(d) {const m=ScorerView.cur(d);if(!m)return;const i=m.cur||0,set=SetPlay.current(m),w=d.winner(m,i);if(!w)return;const x=d.state(m,i).pts;
+    set.end={ts:Date.now(),a:x.a,b:x.b,w};d.ui.sdis=null;const mw=d.matchWinner(m);
+    d.save();new ActionLog(m).add(i,{k:'end',w,sc:[x.a,x.b],mw:mw||null});if(mw)d.ui.mfq={id:m.id,reason:'win'};d.render();scrollTo(0,0)}
+  static reopen(d) {const m=ScorerView.cur(d);if(!m)return;const i=m.cur||0,set=SetPlay.current(m);if(!set.end||m.sets.length>i+1)return;delete set.end;if(m.res)delete m.res.winner;
+    d.ui.sdis=d.eKey(m,i);d.save();new ActionLog(m).add(i,{k:'reopen',sc:d.sc(m,i)});d.render()}
+  static nextSet(d) {const m=ScorerView.cur(d);if(!m)return;const i=m.cur||0,set=SetPlay.current(m);if(!set.end||d.matchWinner(m)||m.sets.length>i+1)return;
+    m.sets.push({lu:{a:[null,null,null,null,null,null],b:[null,null,null,null,null,null]},on:false,pts:[]});m.cur=i+1;d.ui.bp=null;d.ui.sdis=null;d.ui.mv.step='lineup';d.save();d.render();scrollTo(0,0)}
+  static removeAsk(d, t) {const m=ScorerView.cur(d);if(!m||(t!=='a'&&t!=='b'))return;const set=SetPlay.current(m);if(!SetPlay.isOpen(m,set)||!d.state(m,m.cur||0).pts[t])return;d.ui.rpq={id:m.id,t,n:1};d.render();const b=document.getElementById('rp-c');if(b)b.focus()}
+  static removeN(d, n) {const q=d.ui.rpq,m=q&&d.lib.scoreMatches.find(x=>x.id===q.id);if(!m)return;const mx=d.state(m,m.cur||0).pts[q.t];q.n=Math.max(1,Math.min(mx,q.n+n));d.render();const b=document.getElementById(n<0?'rp-less':'rp-more');if(b)b.focus()}
+  static removeCancel(d) {const t=d.ui.rpq&&d.ui.rpq.t;d.ui.rpq=null;d.render();const b=t&&document.getElementById('rp-btn-'+t);if(b&&!b.disabled)b.focus()}
+  static removeConfirm(d) {const q=d.ui.rpq;d.ui.rpq=null;if(!q){d.render();return}d.remove(q.t,q.n);const b=document.getElementById('rp-btn-'+q.t);if(b&&!b.disabled)b.focus()}
+  static remove(d, t, n) {const m=ScorerView.cur(d);if(!m||(t!=='a'&&t!=='b'))return;const set=SetPlay.current(m);if(!SetPlay.isOpen(m,set))return;const sc0=d.sc(m,m.cur||0),k=SetPlay.removePoints(set,t,n);if(!k)return;
+    d.save();new ActionLog(m).add(m.cur||0,{k:'remove',t,n:k,sc0,sc:d.sc(m,m.cur||0)});d.render()}
+  static pt(d, t) {const m=ScorerView.cur(d);if(!m||(t!=='a'&&t!=='b'))return;const set=SetPlay.current(m);if(!SetPlay.isOpen(m,set))return;(set.pts=set.pts||[]).push(t);d.save();{const i=m.cur||0,x=d.state(m,i);new ActionLog(m).add(i,{k:'point',t,sc:[x.pts.a,x.pts.b],sv:x.srv,gh:x.gh||null})}d.render();{const b=document.getElementById('sw-c');if(b)b.focus()}}
+  static swapOk(d) {const m=ScorerView.cur(d);if(!m)return;const i=m.cur||0,set=SetPlay.current(m);if(!d.swapped(m,i))return;set.swk=d.swapAt(m,i);d.save();const x=d.state(m,i);new ActionLog(m).add(i,{k:'swap',t:set.pts[set.swk-1],sc:[x.pts.a,x.pts.b]});d.render()}
+  static undo(d) {const m=ScorerView.cur(d);if(!m||m.fin)return;const set=SetPlay.current(m);if(!SetPlay.canUndo(set))return;
+    const u=SetPlay.undo(set);d.save();new ActionLog(m).add(m.cur||0,Object.assign({k:'undo'},u,{sc:d.sc(m,m.cur||0)}));d.render()}
 
   tabs() { return [['matches', 'Matches'], ['tournaments', 'Tournaments'], ['rules', 'Rules'], ['settings', 'Settings']]; }
   settingsGroups() { return ['app', 'org', 'bak']; }

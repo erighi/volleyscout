@@ -31,39 +31,11 @@ const scSc=(m,i)=>{const x=scState(m,i);return[x.pts.a,x.pts.b]};
 function scWinner(m,i){const set=m.sets&&m.sets[i];if(!set||!set.on||set.end)return null;const{win,hard}=scSetRule(m,i);return SetPlay.winner(scState(m,i).pts,win,hard)}
 const scCnt=(set,k,t)=>SetPlay.count(set,k,t);
 const scEKey=(m,i)=>SetPlay.endKey(m,i);
-function scEndAsk(){S.sdis=null;render();const b=document.getElementById('se-c');if(b)b.focus()}
 /* End set: a set that is stopped before it is won (a team forfeits the set). The other team is credited with the points needed to win the set, the forfeiting team keeps its points, and the next set can still be played. The popup also leads to End match. */
 function scFfResult(m,i,f){const{win,hard}=scSetRule(m,i);return SetPlay.forfeit(win,hard,scState(m,i).pts,f)}
-function scSetEndAsk(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||m.fin)return;const i=m.cur||0,set=bset(m);if(!set.on||set.end)return;if(scWinner(m,i)){scEndAsk();return}S.sfq={id:m.id,reason:null};render();const b=document.getElementById('sf-c');if(b)b.focus()}
-function scSetFfPick(f){const q=S.sfq;if(!q||(f!=='a'&&f!=='b'&&f!=='susp'))return;q.reason=f;render();const b=document.getElementById('sf-r-'+f);if(b)b.focus()}
-function scSetFfCancel(){S.sfq=null;render()}
-function scSetFfMatch(){S.sfq=null;scFinAsk()}
-function scSetFfConfirm(){const q=S.sfq,m=q&&S.sm.find(x=>x.id===q.id);if(!m||m.fin||(q.reason!=='a'&&q.reason!=='b'&&q.reason!=='susp'))return;const i=m.cur||0,set=bset(m);if(!set.on||set.end)return;
-  if(q.reason==='susp'){S.sfq=null;S.mfq={id:m.id,reason:'susp'};scFinConfirm();return}
-  const r=scFfResult(m,i,q.reason);set.end={ts:Date.now(),a:r.a,b:r.b,w:r.w,ff:r.f};S.sdis=null;S.sfq=null;const mw=scMatchWinner(m);
-  saveSM();scLog(m,i,{k:'end',w:r.w,sc:[r.a,r.b],mw:mw||null,ff:r.f});if(mw)S.mfq={id:m.id,reason:'win'};render();scrollTo(0,0)}
-function scEndCancel(){const m=S.sm.find(x=>x.id===S.mv.id);if(m)S.sdis=scEKey(m,m.cur||0);render()}
-function scEndConfirm(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m)return;const i=m.cur||0,set=bset(m),w=scWinner(m,i);if(!w)return;const x=scState(m,i).pts;
-  set.end={ts:Date.now(),a:x.a,b:x.b,w};S.sdis=null;const mw=scMatchWinner(m);
-  saveSM();scLog(m,i,{k:'end',w,sc:[x.a,x.b],mw:mw||null});if(mw)S.mfq={id:m.id,reason:'win'};render();scrollTo(0,0)}
-function scReopen(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m)return;const i=m.cur||0,set=bset(m);if(!set.end||m.sets.length>i+1)return;delete set.end;if(m.res)delete m.res.winner;
-  S.sdis=scEKey(m,i);saveSM();scLog(m,i,{k:'reopen',sc:scSc(m,i)});render()}
-function scNextSet(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m)return;const i=m.cur||0,set=bset(m);if(!set.end||scMatchWinner(m)||m.sets.length>i+1)return;
-  m.sets.push({lu:{a:[null,null,null,null,null,null],b:[null,null,null,null,null,null]},on:false,pts:[]});m.cur=i+1;S.bp=null;S.sdis=null;S.mv.step='lineup';saveSM();render();scrollTo(0,0)}
 const scQ=set=>SetPlay.order(set);
 function scSub(t,out,inn,cap){ScorerView.sub(scDep(),t,out,inn,cap)}
 /* remove points from a team (rotation fault found a few points later): the team's last n points are taken out of the log wherever they are; timeouts, substitutions and five-player entries stay, moved back so that they keep their place among the remaining points */
-function scRemoveAsk(t){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||(t!=='a'&&t!=='b'))return;const set=bset(m);if(!SetPlay.isOpen(m,set)||!scState(m,m.cur||0).pts[t])return;S.rpq={id:m.id,t,n:1};render();const b=document.getElementById('rp-c');if(b)b.focus()}
-function scRemoveN(d){const q=S.rpq,m=q&&S.sm.find(x=>x.id===q.id);if(!m)return;const mx=scState(m,m.cur||0).pts[q.t];q.n=Math.max(1,Math.min(mx,q.n+d));render();const b=document.getElementById(d<0?'rp-less':'rp-more');if(b)b.focus()}
-function scRemoveCancel(){const t=S.rpq&&S.rpq.t;S.rpq=null;render();const b=t&&document.getElementById('rp-btn-'+t);if(b&&!b.disabled)b.focus()}
-function scRemoveConfirm(){const q=S.rpq;S.rpq=null;if(!q){render();return}scRemove(q.t,q.n);const b=document.getElementById('rp-btn-'+q.t);if(b&&!b.disabled)b.focus()}
-function scRemove(t,n){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||(t!=='a'&&t!=='b'))return;const set=bset(m);if(!SetPlay.isOpen(m,set))return;const sc0=scSc(m,m.cur||0),k=SetPlay.removePoints(set,t,n);if(!k)return;
-  saveSM();scLog(m,m.cur||0,{k:'remove',t,n:k,sc0,sc:scSc(m,m.cur||0)});render()}
 function scTo(t){ScorerView.to(scDep(),t)}
 function scLeave(t,num,reason,cap){ScorerView.leave(scDep(),t,num,reason,cap)}
-function scPt(t){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||(t!=='a'&&t!=='b'))return;const set=bset(m);if(!SetPlay.isOpen(m,set))return;(set.pts=set.pts||[]).push(t);saveSM();{const i=m.cur||0,x=scState(m,i);scLog(m,i,{k:'point',t,sc:[x.pts.a,x.pts.b],sv:x.srv,gh:x.gh||null})}render();{const b=document.getElementById('sw-c');if(b)b.focus()}}
 const scCanUndo=set=>SetPlay.canUndo(set);
-function scSwapOk(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m)return;const i=m.cur||0,set=bset(m);if(!tbSwapped(m,i))return;set.swk=tbSwapAt(m,i);saveSM();const x=scState(m,i);scLog(m,i,{k:'swap',t:set.pts[set.swk-1],sc:[x.pts.a,x.pts.b]});render()}
-function scUndo(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||m.fin)return;const set=bset(m);if(!scCanUndo(set))return;
-  const u=SetPlay.undo(set);
-  saveSM();scLog(m,m.cur||0,Object.assign({k:'undo'},u,{sc:scSc(m,m.cur||0)}));render()}
