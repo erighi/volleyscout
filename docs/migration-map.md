@@ -47,6 +47,8 @@
 >
 > **Done in 1.64.7:** SettingsPage, the first ui class. `legacy.js` keeps `lvlHead`, `toggleLM`, `settingsParts`, `settingsPage`, `settingsView` and `scorerSettings` as short calls. Next in the order: the other ui classes, then CoachView and ScorerView.
 >
+> **Done in 1.66.4:** ScorerView slice 7a (the set actions `scPt`, `scUndo`, `scRemove*`, `scEndAsk`, `scEndCancel`, `scEndConfirm`, `scSetEndAsk`, `scSetFf*`, `scReopen`, `scNextSet`, `scSwapOk`; no change in behaviour). `for-ScorerView.js` keeps one-line wrappers with the old names. Next: slice 7b = `scRem*`, `scFin*`, `scMvp`, then CoachView.
+>
 > **Done in 1.66.3:** ScorerView slice 6 (`scSub`, `scTo`, `scLeave`; no change in behaviour). `for-SetPlay.js` keeps one-line wrappers under the old names; `scDep()` has 1 more key (`sc`). Next slice: the scoring actions that change the screen (`scPt`, `scUndo`, `scRemove*`, `scEnd*`, `scNextSet`, `scReopen`, `scFin*`, `scSwapOk`, `scRem*`, `scMvp`). ScorerView is not finished.
 >
 > **Done in 1.66.2:** ScorerView slice 5 (`libLine`, `scPn`, `openBoard`, `openSign`, `openSetView`, `signView`, `scSetView`; no change in behaviour). `for-ScorerView.js` keeps one-line wrappers under the old names; `scDep()` has 3 more keys. Next slice: `scSub`, `scTo`, `scLeave` and the other screen-changing actions of the scoreboard (`scPt`, `scUndo`, `scEnd*`, `scRem*`, `scFin*`). ScorerView is not finished.
