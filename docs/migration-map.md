@@ -47,6 +47,12 @@
 >
 > **Done in 1.64.7:** SettingsPage, the first ui class. `legacy.js` keeps `lvlHead`, `toggleLM`, `settingsParts`, `settingsPage`, `settingsView` and `scorerSettings` as short calls. Next in the order: the other ui classes, then CoachView and ScorerView.
 >
+> **Done in 1.66.9:** CoachView slice 4a (the match tabs, part 1: `rosterView`, `pastSetView`, `sideList`, `listPick`, `setSetView`, `tabsHtml`, `toggleLM`; no change in behaviour). `for-CoachView.js` keeps one-line wrappers; `cvDep()` also carries `allRules`, `canRoleEdit`, `curSet`, `luHtml`, `matchBusy`, `pie`, `reopenBtn`, `resetBtn`, `ruleText`, `setPos`, `sysFit`, `sysSlots`, `tnOpts`. Next: slice 4b (`setView`, `matchView`), then `listView`, `teamsView`, `statsView`.
+>
+> **Done in 1.66.8:** CoachView slice 3 (the helpers `snap`, `get`, `sc`, `target`, `cnt`, `over`, `setDate`, `setFmt`, the navigation `go` and `open_`, and the end-of-set popup `endPopup`; no change in behaviour). `for-CoachView.js` keeps one-line wrappers; `cvDep()` also carries `router`, `copy` and `getRule`. Next: the match tabs (`setView`, `pastSetView`, `sideList`, `listPick`, `rosterView`, `setSetView`, `matchView`).
+>
+> **Done in 1.66.7:** CoachView slice 2 (`subCard`, `f5Card`, `togglePM`, `toggleTimer`, `reAuto`, `byNum`; no change in behaviour). `for-CoachView.js` keeps one-line wrappers; the one-second timer `setInterval` stays there. Next: the match tabs (`setView`, `pastSetView`, `sideList`, `listPick`, `rosterView`, `matchView`).
+>
 > **Done in 1.66.6:** CoachView slice 1 (the scouting cards and timer pieces `G`, `pnum`, `libCard`, `panelBox`, `subLog`, `homePts`, `lockBtns`, `serveGate`, `gateBtns`, `serveCard`, `compactTop`, `toReport`, `toBoxes`, `elapsed`, `timeLeft`; no change in behaviour). `for-CoachView.js` keeps one-line wrappers under the old names and `cvDep()`. Next: slice 2 (the substitution card and the match tabs), then the screens.
 >
 > **Done in 1.66.5:** ScorerView slice 7b (the match-finish actions `scRemAsk`, `scRemWho`, `scRemCancel`, `scRemConfirm`, `scMvp`, `scFinAsk`, `scFinPick`, `scFinCancel`, `scFinConfirm`, `scFinReopen`, `scFinish`; no change in behaviour). `for-ScorerView.js` keeps one-line wrappers with the old names. Next: CoachView.
@@ -325,7 +331,7 @@ lvlHead, settingsParts, settingsPage, settingsView, scorerSettings
 ### CoachView (views, 46.8 KB)
 The coach view: teams, matches, scouting, statistics. Uses the same domain classes as the score table.
 
-**decide** (screens and actions placed by position, still in `for-CoachView.js` since 1.66.6): S, togglePM, subCard, toggleTimer, byNum, snap, get, sc, target, go, open_, endPopup, cnt, over, setDate, setFmt, rosterView, reAuto, setSetView, f5Card, pastSetView, listPick, sideList, setView, tabsHtml, listView, toggleLM, matchView, teamsView, statsView
+**decide** (screens and actions placed by position, still in `for-CoachView.js` since 1.66.6): S, setView, listView, matchView, teamsView, statsView
 
 2 start-up statement(s) (loading saved data, event listeners).
 

@@ -2,19 +2,10 @@
 const G=k=>CoachView.G(k);
 const pnum=(m,pid)=>CoachView.pnum(m,pid);
 function libCard(m){return CoachView.libCard(cvDep(),m)}
-function togglePM(k){const m=get(S.cur);if(S.pm===k){S.pm=null;if(k==='sub')S.sb=null}else{if(S.pm==='sub')S.sb=null;S.pm=k;if(k==='sub'&&!m.done)S.sb={out:null}}render()}
+function togglePM(k){CoachView.togglePM(cvDep(),k)}
 const panelBox=h=>CoachView.panelBox(h);
 const subLog=m=>CoachView.subLog(m);
-function subCard(m){const lim=ruleSub(ruleOf(m));if(!lim)return'';
-  const used=subsUsed(m,m.n),mine=(m.sb||[]).filter(x=>x.s===m.n),cl=curLU(m,m.n),all=m.lu.h,st=subState(m,m.n),effR=id=>cl.rl[id]||((all.find(x=>x.pid===id)||{}).role);
-  let h=`<div class="card"><div class="row sp"><b>Substitutions, ${esc(m.home)}</b><span><span class="num" style="font-size:28px">${used}</span> <span class="mut">of ${lim}</span></span></div>`;
-  if(!S.sb)h+=subLog(m);
-  if(m.done)return h+'</div>';
-  const full=used>=lim,cancel=`<div style="margin-top:8px"><button onclick="subOpen(false)">Cancel</button></div>`;
-  if(!S.sb)return h+`<div class="row" style="margin-top:10px"><button onclick="subOpen(true)">Substitution</button><button onclick="subOpen(true,true)">Emergency change (injury)</button></div>${full?'<div class="mut" style="margin-top:6px">Limit reached. Only libero swaps and emergency changes can still be recorded.</div>':''}</div>`;
-  if(!S.sb.out)return h+`<div style="margin-top:10px"><b>${S.sb.em?'Who is injured?':'Who goes out?'}</b></div><div class="mut" style="margin:6px 0">${S.sb.em?'Tap the injured player on the pie below. An exceptional substitution does not count as a substitution. Any player not on the court can come in, except the libero and a player the libero replaced. The injured player cannot return to the match. It is only allowed when a normal substitution is not possible.':'Tap the player to take off on the pie below. A player with a lock cannot be substituted again in this set.'}</div><div class="row" style="margin:6px 0"><button aria-pressed="${!!S.sb.em}" onclick="S.sb.em=S.sb.em?undefined:1;render()">Emergency change (injury)</button></div>${S.sb.em?'':cl.pos.filter(id=>id&&((st.rep[id]!==undefined&&effR(id)!=='Libero')||(st.lrep[id]!==undefined&&effR(id)==='Libero'))).map(id=>`<div class="mut" style="font-size:13px">${pnum(m,id)} can only be replaced by ${pnum(m,effR(id)==='Libero'?st.lrep[id]:st.rep[id])}.</div>`).join('')}${cancel}</div>`;
-  const eo=all.find(x=>x.pid===S.sb.out),inj=injured(m),bench=all.filter(x=>!cl.pos.includes(x.pid)&&(!S.sb.em||(effR(x.pid)!=='Libero'&&st.lrepBy[x.pid]===undefined&&!inj.has(x.pid)))).sort(byNum);
-  return h+`<div style="margin-top:10px"><b>Who comes in for ${pnum(m,S.sb.out)} ${esc(eo?eo.name:'')}${S.sb.em?' (injured)':''}?</b></div><div class="mut" style="font-size:13px">Tap another player on the pie to change who goes out.</div><label for="sb-r">Plays as</label><select id="sb-r" onchange="S.sb.role=this.value||undefined;render()">${(()=>{const ro=effR(S.sb.out)||'';return ro&&ro!=='Libero'?`<option value="">Same as ${pnum(m,S.sb.out)} (${esc(ro)})</option><option value="own"${S.sb.role==='own'?' selected':''}>Their own role</option>`:'<option value="">Their own role</option>'})()}${ROLES.map(r=>`<option${S.sb.role===r?' selected':''}>${r}</option>`).join('')}</select>${!S.sb.em&&(effR(S.sb.out)==='Libero'?st.lrep[S.sb.out]:st.rep[S.sb.out])!==undefined?'<div class="mut" style="margin-top:6px">'+pnum(m,S.sb.out)+' can only be replaced by '+pnum(m,effR(S.sb.out)==='Libero'?st.lrep[S.sb.out]:st.rep[S.sb.out])+', the player they replaced.</div>':''}${bench.map(x=>{const em=!!S.sb.em,lib=!em&&libSwap(m,S.sb.out,x.pid,sbRole(m,S.sb.out,x.pid)),bad=em?'':(lib?libCheck(m,m.n,S.sb.out,x.pid):subCheck(m,m.n,S.sb.out,x.pid)),dis=!em&&((full&&!lib)||!!bad),why=bad||((!em&&full&&!lib)?'No substitutions left':'');return`<button class="m" style="margin:6px 0" ${dis?'disabled':''} onclick="subIn('${x.pid}')"><b>${x.num?'#'+esc(x.num):'–'}</b> ${esc(x.name)}${x.role?', <span class="mut">'+esc(x.role)+'</span>':''}${why?'<div class="mut" style="font-size:12px">'+why+'</div>':''}</button>`}).join('')||'<div class="mut" style="margin-top:6px">No one on the bench. Tick more players on the Roster tab.</div>'}<div class="row" style="margin-top:8px"><button onclick="S.sb.out=null;render()">Back</button><button onclick="subOpen(false)">Cancel</button></div></div>`}
+function subCard(m){return CoachView.subCard(cvDep(),m)}
 function homePts(m){return CoachView.homePts(m)}
 const lockBtns=h=>CoachView.lockBtns(h);
 function serveGate(m){return CoachView.serveGate(cvDep(),m)}
@@ -25,43 +16,27 @@ function toReport(m){return CoachView.toReport(m)}
 function toBoxes(m){return CoachView.toBoxes(cvDep(),m)}
 function elapsed(m){return CoachView.elapsed(cvDep(),m)}
 function timeLeft(m){return CoachView.timeLeft(cvDep(),m)}
-function toggleTimer(){const m=get(S.cur),t=tmOf(m);if(t.run){t.acc+=Date.now()-t.run;t.run=null}else t.run=Date.now();save();render()}
+function toggleTimer(){CoachView.toggleTimer(cvDep())}
 setInterval(()=>{const el=document.getElementById('tmr');if(!el||!S.cur)return;const m=get(S.cur);if(!m)return;const l=timeLeft(m),up=l<=0?'1':'0';if(el.dataset.up!==up){render();return}el.textContent=fmtT(l)},1000);
-const byNum=(a,b)=>(parseInt(a.num,10)||999)-(parseInt(b.num,10)||999)||a.name.localeCompare(b.name);
-const snap=t=>S.p.filter(p=>inTeam(p,t.id)&&!p.arch).map(p=>({pid:p.id,name:p.name,num:pNum(p,t.id),role:pRole(p,t.id)}));
-const get=id=>S.m.find(m=>m.id===id);
-const sc=(m,i)=>{let h=0,a=0;m.log.forEach(e=>{if(e.s===i){e.t==='h'?h++:a++}});return[h,a]};
-const target=(m)=>m.n>=4?15:25;
-function go(t){ROUTER.goCoach(t);render()}
-function open_(id){ROUTER.openCoachMatch(id,!!get(id).log.length);render();scrollTo(0,0)}
-function endPopup(m,wn,sw,x,y,won){const n=m.n+1,time=sw[1]==='time',txt=time?`Time is up. ${esc(wn)} has the most points (${x}–${y}) and wins set ${n}, so the match is over.`:`${esc(wn)} has won set ${n} (${x}–${y}).${won?' That wins the match.':''}`;
-  return`<div class="ov"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="pd-t" aria-describedby="pd-d"><b id="pd-t" style="font-size:18px">${won?'Match over':'Set '+n+' over'}</b><div id="pd-d" style="margin-top:8px">${txt}</div><div class="row" style="margin-top:14px;gap:8px;flex-wrap:nowrap"><button class="pri" style="flex:1" onclick="${won?'finish()':'endSet()'}">${won?'Finish match':'End set '+n}</button><button style="flex:1" onclick="setPd()">Continue</button></div></div></div>`}
-const cnt=L=>Roster.counts(L);
-const over=(m,L)=>Roster.limitProblem(L,ruleOf(m).roster);
-function setDate(v){const m=get(S.cur);if(v)m.date=v;save();render()}
-function setFmt(v){const m=get(S.cur);m.fmt=v;m.rule=copy(getRule(v));save();render()}
-function rosterView(m){
-  const opts=allRules().map(r=>`<option value="${r.id}"${ruleOf(m).id===r.id?' selected':''}>${esc(r.name)}</option>`).join('');
-  return`<label for="md">Match date</label><input id="md" type="date" value="${esc(m.date)}" onchange="setDate(this.value)"><label for="mt">Tournament</label><select id="mt" onchange="setTn(this.value)">${tnOpts(m.tid||'')}<option value="__new">New tournament…</option></select><label for="mf">Tournament rules</label><select id="mf" onchange="setFmt(this.value)">${opts}</select><div class="mut" style="margin-top:6px">${esc(ruleText(ruleOf(m)))}.${matchBusy(m)?'':' Tick the players attending. Number and role changes apply to this match only.'}</div>${matchBusy(m)?'<div class="card" style="margin-top:10px"><b>Roster is locked.</b><div class="mut">The first action has been recorded, so players and shirt numbers can no longer be changed.'+(m.done?' The match is finished, so roles are locked too.':canRoleEdit(m)?' You can still change roles between sets.':' Roles can be changed again between sets.')+'</div></div>':''}<h2>Players attending</h2>${luHtml(m,'h')}`}
-function reAuto(m,si){if(si!==m.n)return;m.sb=(m.sb||[]).filter(x=>!(x.s===si&&x.au&&x.k===0));if(m.ss&&m.ss[si]&&alOf(m).on&&!m.log.some(e=>e.s===si)&&!(m.sb||[]).some(x=>x.s===si))autoLib(m)}
-function setSetView(i){S.setv=i;S.pick=null;render()}
-function f5Card(m){const cl=curLU(m,m.n);if(!ruleFive(ruleOf(m))&&!cl.f5.h&&!cl.f5.a)return'';
-  const left=n=>n===1?'The next side-out is a ghost rotation.':'Ghost rotation after '+n+' more side-outs.',nH=cl.f5.sh===5?6:5-cl.f5.sh,nA=cl.f5.sa===5?6:5-cl.f5.sa;
-  const ban=cl.gh?`<div class="banner" role="status"><b>Ghost rotation.</b> ${cl.gh==='h'?esc(m.home)+' won the rally but has no server. The serve is lost automatically and no point goes to '+esc(m.away)+'.':esc(m.away)+' won the rally but has no server. The serve goes back to '+esc(m.home)+' and no point is awarded.'}</div>`:'';
-  const our=cl.f5.h?`<div>${esc(m.home)}: 5 players. ${left(nH)}</div>`:m.done?'':`<div class="row sp"><span>${esc(m.home)}</span><button onclick="S.f5pick=!S.f5pick;render()" aria-expanded="${!!S.f5pick}">A player can't continue</button></div>${S.f5pick?`<div class="mut" style="margin-top:6px">Reason</div><div class="seg" role="group" aria-label="Reason" style="margin-top:4px">${['Injury','Emergency leave','Red card'].map(r=>`<button aria-pressed="${(S.f5r||'Injury')===r}" onclick="S.f5r='${r}';render()">${r}</button>`).join('')}</div><div class="mut" style="margin-top:8px">Who leaves the court? The team then plays with 5 players.</div><div class="row" style="margin-top:6px">${cl.pos.filter(Boolean).map(id=>`<button onclick="declF5('h','${id}')">${pnum(m,id)}</button>`).join('')}</div>`:''}`;
-  const opp=cl.f5.a?`<div style="margin-top:6px">${esc(m.away)}: 5 players. ${left(nA)}</div>`:m.done?'':`<div class="row sp" style="margin-top:8px"><span>${esc(m.away)}</span><button onclick="declF5('a')">Plays with 5 players</button></div>`;
-  return ban+`<div class="card"><b>Five-player rule</b><div style="margin-top:6px">${our}${opp}</div></div>`}
-function pastSetView(m,si){const[x,y]=sc(m,si),cl=curLU(m,si),all=m.lu.h,ok=a=>a.map(id=>all.some(z=>z.pid===id)?id:null),pos=ok(cl.pos),won=x>y?m.home:y>x?m.away:null;
-  const tos=(m.to||[]).filter(e=>e.s===si),sbs=(m.sb||[]).filter(e=>e.s===si),used=subsUsed(m,si);
-  let h=`<h2 style="margin-top:8px">Set ${si+1}, final</h2><div class="board"><div class="side h"><div class="nm">${esc(m.home)}</div><div class="num">${x}</div></div><div class="side a"><div class="nm">${esc(m.away)}</div><div class="num">${y}</div></div></div>${won?`<div>${esc(won)} won the set.</div>`:''}`;
-  if(pos.some(Boolean)){const sp=all.find(z=>z.pid===cl.pos[0]);h+=`<h2>Line-up at the end of the set</h2><div style="max-width:280px;margin:0 auto">${pie(m,pos,{pid:cl.pos[0],st:cl.serving?'serving':'receiving'},true,cl.dots,cl.was,cl.rl,{lock:[...subState(m,si).done].filter(id=>cl.pos.includes(id))})}</div><div class="mut" style="text-align:center">${cl.serving?esc(m.home)+' serving'+(sp?': '+(sp.num?'#'+esc(sp.num)+' ':'')+esc(sp.name):''):esc(m.away)+' serving'}. Small numbers are players who were substituted out.</div>`}
-  h+=`<div class="card"><div><b>Substitutions:</b> ${used} of ${ruleSub(ruleOf(m))}</div>${sbs.map(e=>`<div class="mut" style="margin-top:4px">${pnum(m,e.in)} in for ${pnum(m,e.out)}${e.r?' as '+esc(e.r):''} at ${e.sc[0]}–${e.sc[1]}${e.lib?' (libero swap)':''}</div>`).join('')}<div style="margin-top:8px"><b>Timeouts:</b> ${esc(m.home)} ${tos.filter(e=>e.t==='h').length}, ${esc(m.away)} ${tos.filter(e=>e.t==='a').length}</div>${tos.map(e=>`<div class="mut" style="margin-top:4px">${esc(e.t==='h'?m.home:m.away)} at ${e.sc[0]}–${e.sc[1]}</div>`).join('')}</div>`;
-  if(si===m.n-1)h+=reopenBtn(m)||`<div class="mut">Set ${m.n+1} already has activity, so set ${si+1} can no longer be reopened.</div>`;
-  h+=resetBtn(m,si);
-  return h}
-function listPick(pid){const m=get(S.cur),si=curSet(m),a=m.st[si]=m.st[si]||[null,null,null,null,null,null],p=S.pick||[1,2,3,4,5,6].find(q=>!a[q-1]);if(p)setPos(p,pid)}
-function sideList(m,ok,all){const p=S.pick,nx=[1,2,3,4,5,6].find(q=>!ok[q-1]),tgt=p||nx,placed=ok.filter((id,i)=>id&&i!==(tgt||0)-1),av0=all.filter(x=>!placed.includes(x.pid)&&!injured(m).has(x.pid)).sort(byNum),sl=tgt?sysSlots(m,ok.map((id,i)=>i===tgt-1?null:id)):null,fit=x=>!!(sl&&sysFit(sl,tgt-1,x.role)),nf=sl?av0.filter(fit).length:0,av=nf?[...av0.filter(fit),...av0.filter(x=>!fit(x))]:av0,hd=nf>0&&nf<av.length;
-  return`<div id="pl-list" style="flex:0 0 44%;min-width:0;max-height:70vh;overflow-y:auto"><div class="row sp" style="margin-bottom:4px"><b>${p?'P'+p:'Players'}</b>${p&&ok[p-1]?`<button class="del" style="min-height:32px;padding:0 8px" onclick="setPos(${p},null)">Clear</button>`:''}</div><div class="mut" style="font-size:13px;margin-bottom:4px">${tgt?'For position '+tgt:''}</div>${av.map((x,i)=>(hd&&i===0?`<div class="mut" style="font-size:12px;margin:6px 0 2px">Suits P${tgt}, ${esc(m.sys)} system</div>`:'')+(hd&&i===nf?'<div class="mut" style="font-size:12px;margin:8px 0 2px">Other players</div>':'')+`<button class="m" style="margin:4px 0;padding:8px 10px;min-height:44px;font-size:15px${x.pid===ok[tgt-1]?';border-color:var(--home);border-width:2px':''}" onclick="listPick('${x.pid}')"><b>${x.num?'#'+esc(x.num):'–'}</b> ${esc(x.name)}${x.role?`<div class="mut" style="font-size:12px">${esc(x.role)}</div>`:''}</button>`).join('')||'<div class="mut">Everyone attending is already placed.</div>'}</div>`}
+const byNum=(a,b)=>CoachView.byNum(a,b);
+const snap=t=>CoachView.snap(cvDep(),t);
+const get=id=>CoachView.get(cvDep(),id);
+const sc=(m,i)=>CoachView.sc(m,i);
+const target=(m)=>CoachView.target(m);
+function go(t){CoachView.go(cvDep(),t)}
+function open_(id){CoachView.open_(cvDep(),id)}
+function endPopup(m,wn,sw,x,y,won){return CoachView.endPopup(m,wn,sw,x,y,won)}
+const cnt=L=>CoachView.cnt(L);
+const over=(m,L)=>CoachView.over(cvDep(),m,L);
+function setDate(v){CoachView.setDate(cvDep(),v)}
+function setFmt(v){CoachView.setFmt(cvDep(),v)}
+function rosterView(m){return CoachView.rosterView(cvDep(),m)}
+function reAuto(m,si){CoachView.reAuto(cvDep(),m,si)}
+function setSetView(i){CoachView.setSetView(cvDep(),i)}
+function f5Card(m){return CoachView.f5Card(cvDep(),m)}
+function pastSetView(m,si){return CoachView.pastSetView(cvDep(),m,si)}
+function listPick(pid){CoachView.listPick(cvDep(),pid)}
+function sideList(m,ok,all){return CoachView.sideList(cvDep(),m,ok,all)}
 function setView(m){
   const si0=curSet(m);if(si0===m.n&&autoServe(m,si0),m.sv&&m.sv[si0])save();
   const si=curSet(m),cur=m.st[si]=m.st[si]||[null,null,null,null,null,null],all=m.lu.h,sv=(m.sv=m.sv||{})[si];
@@ -87,7 +62,7 @@ function setView(m){
   if(si===m.n&&!locked){const need=[filled<6?`${6-filled} position${filled===5?'':'s'} still empty`:'',sv?'':'serve or receive not chosen'].filter(Boolean).join(', ');
     h+=`<div style="margin-top:16px">${!need?(m.ss&&m.ss[si]?`<div class="mut" style="margin-bottom:6px">Set ${si+1} is started. You can still change the line-up until the first action is recorded.</div><button class="pri" style="width:100%;min-height:56px;font-size:18px" onclick="S.mt='scout';render()">Back to scouting</button>`:`<button class="pri" style="width:100%;min-height:56px;font-size:18px" onclick="startSet()">Start set ${si+1}</button>`):`<button disabled style="width:100%;min-height:56px;font-size:18px">Start set ${si+1}</button><div class="mut" style="margin-top:6px">To start: ${need}.</div>`}</div>`}
   return h}
-function tabsHtml(m){return`<div class="seg" role="tablist" style="margin:12px 0">${[['roster','Roster'],['set','Set '+(m.n+1)],['scout','Scout']].map(([k,l])=>`<button role="tab" aria-selected="${S.mt===k}" onclick="S.mt='${k}';S.pick=null;render()">${l}</button>`).join('')}</div>`}
+function tabsHtml(m){return CoachView.tabsHtml(cvDep(),m)}
 function listView(){
   const my=myTeam(),mts0=myTeams(),mf=mts0.some(t=>t.id===S.mteam)?S.mteam:'';
   let h=`<div class="row sp"><h1>Matches</h1>${my?`<button class="pri" onclick="S.form=!S.form;render()">${S.form?'Cancel':'New match'}</button>`:''}</div>`;
@@ -125,7 +100,7 @@ function listView(){
       return{t,bx}}).filter(g=>g.bx.length).sort((a,b)=>last(b.bx.flatMap(x=>x.ms)).localeCompare(last(a.bx.flatMap(x=>x.ms)))||a.t.name.localeCompare(b.t.name)),none=vis.filter(m=>!m.tid||!S.tn.some(t=>t.id===m.tid));
     h+=gs.map(g=>g.bx.map(x=>grp(x.t,x.team,x.ms)).join('')).join('')+(none.length?grp(null,'',none):'')}
   return h}
-function toggleLM(){S.lm=!S.lm;render()}
+function toggleLM(){CoachView.toggleLM(cvDep())}
 function matchView(m){
   m.lu=m.lu||{h:[],a:[]};m.st=m.st||{};
   const[x,y]=sc(m,m.n),[sh,sa]=setsWon(m),tl=tally(m);
@@ -195,4 +170,4 @@ function statsView(){
   <div class="mut" style="margin-top:8px">Errors given: ${r.given}. Share of points from attack: ${r.pf?Math.round(r.kill/r.pf*100):0}%, from serve: ${r.pf?Math.round(r.ace/r.pf*100):0}%.</div></div>`});
   return h}
 /* what the old code still owns, handed to CoachView */
-const cvDep=()=>({curLU:(m,i)=>curLU(m,i),ruleTO:r=>ruleTO(r),ruleOf:m=>ruleOf(m),ruleMin:r=>ruleMin(r),tmOf:m=>tmOf(m),lvlHead:t=>lvlHead(t),actRow:()=>actRow(),pieBox:m=>pieBox(m),libsOf:m=>libsOf(m),alOf:m=>alOf(m),SC:()=>SC});
+const cvDep=()=>({curLU:(m,i)=>curLU(m,i),ruleTO:r=>ruleTO(r),ruleOf:m=>ruleOf(m),ruleMin:r=>ruleMin(r),tmOf:m=>tmOf(m),lvlHead:t=>lvlHead(t),actRow:()=>actRow(),pieBox:m=>pieBox(m),libsOf:m=>libsOf(m),alOf:m=>alOf(m),SC:()=>SC,S:S,get:id=>get(id),render:()=>render(),save:()=>save(),injured:m=>injured(m),libCheck:(m,si,o,i)=>libCheck(m,si,o,i),libSwap:(m,o,i,r)=>libSwap(m,o,i,r),sbRole:(m,o,i)=>sbRole(m,o,i),subCheck:(m,si,o,i)=>subCheck(m,si,o,i),subState:(m,si)=>subState(m,si),subsUsed:(m,si)=>subsUsed(m,si),ruleSub:r=>ruleSub(r),ruleFive:r=>ruleFive(r),autoLib:m=>autoLib(m),router:ROUTER,allRules:()=>allRules(),canRoleEdit:m=>canRoleEdit(m),curSet:m=>curSet(m),luHtml:(m,t)=>luHtml(m,t),matchBusy:m=>matchBusy(m),pie:(...a)=>pie(...a),reopenBtn:m=>reopenBtn(m),resetBtn:(m,si)=>resetBtn(m,si),ruleText:r=>ruleText(r),setPos:(p,pid)=>setPos(p,pid),sysFit:(sl,i,r)=>sysFit(sl,i,r),sysSlots:(m,a)=>sysSlots(m,a),tnOpts:v=>tnOpts(v),copy:x=>copy(x),getRule:k=>getRule(k)});
