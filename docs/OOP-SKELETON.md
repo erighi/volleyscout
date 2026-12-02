@@ -312,6 +312,12 @@ Not part of it: the grade settings screen and its saving (`saveScale`, `resetSca
 
 **CoachView, slice 1** (migrated in 1.66.6, views): the scouting cards and the timer. `static G(k)`, `pnum(m, pid)`, `lockBtns(h)`, `panelBox(h)`, `subLog(m)`, `homePts(m)`, `toReport(m)` take no `d`; `libCard(d, m)`, `serveGate(d, m)`, `gateBtns(d, m, h)`, `serveCard(d, m)`, `compactTop(d, m, x, y)`, `toBoxes(d, m)`, `elapsed(d, m)`, `timeLeft(d, m)` take `d` first (`d` = `{curLU, ruleTO, ruleOf, ruleMin, tmOf, lvlHead, actRow, pieBox, libsOf, alOf, SC}`; `SC` is a function because the serve grades can be changed in Settings). `src/legacy/for-CoachView.js` keeps one-line wrappers under the old names and `cvDep()`. Still there: `togglePM`, `subCard`, `toggleTimer`, the match tabs and the screens.
 
+**CoachView, slice 2** (migrated in 1.66.7, views): `static subCard(d, m)`, `f5Card(d, m)`, `togglePM(d, k)`, `toggleTimer(d)`, `reAuto(d, m, si)` and `byNum(a, b)`. `d` also carries the screen state `S`, `get`, `save`, `render`, `ruleSub` and the substitution helpers. `src/legacy/for-CoachView.js` keeps one-line wrappers and the timer `setInterval`.
+
+**CoachView, slice 3** (migrated in 1.66.8, views): `static snap(d, t)`, `get(d, id)`, `sc(m, i)`, `target(m)`, `go(d, tab)`, `open_(d, id)`, `endPopup(m, wn, sw, x, y, won)`, `cnt(list)`, `over(d, m, list)`, `setDate(d, v)`, `setFmt(d, v)`. `d` also carries `router` (the `Router` instance) and `copy` and `getRule`; `snap` uses `Team` and `Player` and `cnt` and `over` use `Roster` directly. Still in `for-CoachView.js`: the match tabs and the screens.
+
+**CoachView, slice 4a** (migrated in 1.66.9, views): the match tabs, part 1. `static rosterView(d, m)`, `pastSetView(d, m, si)`, `sideList(d, m, ok, all)`, `listPick(d, pid)`, `setSetView(d, i)`, `tabsHtml(d, m)`, `toggleLM(d)`. `d` adds `allRules`, `canRoleEdit`, `curSet`, `luHtml`, `matchBusy`, `pie`, `reopenBtn`, `resetBtn`, `ruleText`, `setPos`, `sysFit`, `sysSlots`, `tnOpts`. The `onclick` strings keep the global names (`S.mt=...;render()` in `tabsHtml` is text in the page, not a call). Still in `for-CoachView.js`: `setView`, `matchView`, `listView`, `teamsView`, `statsView`.
+
 **ScorerView**: The score table view: matches, tournaments, rules, settings, scoreboard and scoresheet.
 
 * `tabs()` (Matches, Tournaments, Rules, Settings)
