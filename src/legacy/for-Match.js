@@ -45,26 +45,11 @@ const scM=m=>new Match(m,i=>scState(m,i).pts);
 const scSetsWon=(m,t)=>scM(m).setsWon(t);
 function scMatchWinner(m){return scM(m).winner()}
 /* ===== Remarks: incidents and complaints, with the score at the moment they are requested ===== */
-function scRemAsk(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m)return;const i=m.cur||0;bset(m);S.rmq={id:m.id,i,sc:scSc(m,i),t:null,text:''};render();const b=document.getElementById('rm-t');if(b)b.focus()}
-function scRemWho(t){const q=S.rmq;if(!q)return;const x=document.getElementById('rm-t');if(x)q.text=x.value;q.t=q.t===t?null:t;render();const b=document.getElementById('rm-t');if(b){b.focus();try{b.setSelectionRange(b.value.length,b.value.length)}catch(e){}}}
-function scRemCancel(){S.rmq=null;render();const b=document.getElementById('rm-btn');if(b)b.focus()}
-function scRemConfirm(){const q=S.rmq,m=q&&S.sm.find(x=>x.id===q.id);if(!m){S.rmq=null;render();return}const x=document.getElementById('rm-t'),text=String((x?x.value:q.text)||'').trim();if(!text)return;
-  S.rmq=null;(m.rem=m.rem||[]).push({ts:Date.now(),set:q.i,sc:q.sc,t:q.t,text});saveSM();scLog(m,q.i,{k:'remark',t:q.t,sc:q.sc,text});render();const b=document.getElementById('rm-btn');if(b)b.focus()}
 /* ===== End of the match: reason, points per set, then the signatures ===== */
 const FINREQ=Match.signaturesRequired();
 const mvpNeeded=m=>scM(m).mvpNeeded();
 const mvpDone=m=>scM(m).mvpDone();
 const mvpTxt=m=>m.mvp&&m.fin?['a','b'].map(t=>{const v=m.mvp[t],o=t==='a'?'b':'a';return v!=null&&v!=='-'?'MVP nominated by '+esc(m[t].name)+': '+scPn(m,o,v)+' ('+esc(m[o].name)+')':null}).filter(Boolean).join('; '):'';
-function scMvp(t,n){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||!m.fin||m.fin.signed||(t!=='a'&&t!=='b'))return;const o=t==='a'?'b':'a';if(n!=='-'&&!(m[o].pl||[]).some(p=>String(p.n)===String(n)))return;(m.mvp=m.mvp||{})[t]=String(n);saveSM();scLog(m,m.cur||0,{k:'mvp',t,n:String(n)});render();const b=document.getElementById('mvp-'+t+'-'+n);if(b)b.focus()}
 function scFinTxt(m,r){return scM(m).finishText(r)}
 function scFinWinner(m,r){return scM(m).finishWinner(r)}
 function scFinSets(m){return scM(m).finishSets()}
-function scFinAsk(reason){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||m.fin)return;S.mfq={id:m.id,reason:reason||(scMatchWinner(m)?'win':null)};render();const b=document.getElementById('fm-c');if(b)b.focus()}
-function scFinPick(r){const q=S.mfq;if(!q)return;q.reason=r;render();const b=document.getElementById('fm-r-'+r);if(b)b.focus()}
-function scFinCancel(){S.mfq=null;render()}
-function scFinConfirm(){const q=S.mfq,m=q&&S.sm.find(x=>x.id===q.id);if(!m||m.fin||!q.reason)return;const r=q.reason;if(r==='win'&&!scMatchWinner(m))return;if(r==='time'&&!ruleMin(m.rule||{}))return;
-  const w=scFinWinner(m,r);m.fin={ts:Date.now(),reason:r,w,sets:scFinSets(m).map(x=>[x.a,x.b,x.done?1:0])};m.res=m.res||{};if(w)m.res.winner=w;else delete m.res.winner;S.mfq=null;
-  if(r==='susp'){const ci=m.cur||0,x=scState(m,ci).pts;(m.rem=m.rem||[]).push({ts:Date.now(),set:ci,sc:[x.a,x.b],t:null,text:'Match suspended: court unavailable. No point is awarded to any team. To be replayed another day.',auto:'susp'})}
-  saveSM();scLog(m,m.cur||0,{k:'fin',reason:r,w,sets:m.fin.sets});openSign(m.id)}
-function scFinReopen(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||!m.fin||m.fin.signed||Object.keys(m.sigE||{}).length)return;delete m.fin;if(m.res)delete m.res.winner;if(m.rem){m.rem=m.rem.filter(r=>r.auto!=='susp');if(!m.rem.length)delete m.rem}saveSM();scLog(m,m.cur||0,{k:'finreopen'});openBoard(m.id)}
-function scFinish(){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||!m.fin||m.fin.signed||!FINREQ.every(k=>m.sigE&&m.sigE[k])||!mvpDone(m))return;m.fin.signed=Date.now();saveSM();scLog(m,m.cur||0,{k:'signed'});render();scrollTo(0,0)}

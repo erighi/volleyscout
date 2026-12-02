@@ -11,7 +11,7 @@
  * Moved here (1.66.1, slice 4): the scoreboard, boardView.
  * Moved here (1.65.9, slice 3): the four pages: matchesView (was scorerMatches), rosterView (was rosterViewS), tossView, lineupView.
  * Moved here (1.66.4, slice 7a): the set actions: endAsk, setEndAsk, setFf*, endCancel, endConfirm, reopen, nextSet, removeAsk, removeN, removeCancel, removeConfirm, remove, pt, swapOk, undo.
- * Still in legacy (slice 7b): the match-finish actions scRem*, scFin*, scMvp.
+ * Moved here (1.66.5, slice 7b): the match-finish actions remAsk, remWho, remCancel, remConfirm, mvp, finAsk, finPick, finCancel, finConfirm, finReopen, finish.
  */
 class ScorerView extends View {
   /* the open match of the score table (throws like the old code when no match is open) */
@@ -187,6 +187,23 @@ class ScorerView extends View {
   static swapOk(d) {const m=ScorerView.cur(d);if(!m)return;const i=m.cur||0,set=SetPlay.current(m);if(!d.swapped(m,i))return;set.swk=d.swapAt(m,i);d.save();const x=d.state(m,i);new ActionLog(m).add(i,{k:'swap',t:set.pts[set.swk-1],sc:[x.pts.a,x.pts.b]});d.render()}
   static undo(d) {const m=ScorerView.cur(d);if(!m||m.fin)return;const set=SetPlay.current(m);if(!SetPlay.canUndo(set))return;
     const u=SetPlay.undo(set);d.save();new ActionLog(m).add(m.cur||0,Object.assign({k:'undo'},u,{sc:d.sc(m,m.cur||0)}));d.render()}
+
+  /* the match-finish actions (1.66.5, slice 7b: remarks, MVP, end of the match, signing); `d` also has {openBoard(id), openSign(id), finSets, finWinner, mvpDone, matchWinner} */
+  static remAsk(d) {const m=ScorerView.cur(d);if(!m)return;const i=m.cur||0;SetPlay.current(m);d.ui.rmq={id:m.id,i,sc:d.sc(m,i),t:null,text:''};d.render();const b=document.getElementById('rm-t');if(b)b.focus()}
+  static remWho(d, t) {const q=d.ui.rmq;if(!q)return;const x=document.getElementById('rm-t');if(x)q.text=x.value;q.t=q.t===t?null:t;d.render();const b=document.getElementById('rm-t');if(b){b.focus();try{b.setSelectionRange(b.value.length,b.value.length)}catch(e){}}}
+  static remCancel(d) {d.ui.rmq=null;d.render();const b=document.getElementById('rm-btn');if(b)b.focus()}
+  static remConfirm(d) {const q=d.ui.rmq,m=q&&d.lib.scoreMatches.find(x=>x.id===q.id);if(!m){d.ui.rmq=null;d.render();return}const x=document.getElementById('rm-t'),text=String((x?x.value:q.text)||'').trim();if(!text)return;
+    d.ui.rmq=null;(m.rem=m.rem||[]).push({ts:Date.now(),set:q.i,sc:q.sc,t:q.t,text});d.save();new ActionLog(m).add(q.i,{k:'remark',t:q.t,sc:q.sc,text});d.render();const b=document.getElementById('rm-btn');if(b)b.focus()}
+  static mvp(d, t, n) {const m=ScorerView.cur(d);if(!m||!m.fin||m.fin.signed||(t!=='a'&&t!=='b'))return;const o=t==='a'?'b':'a';if(n!=='-'&&!(m[o].pl||[]).some(p=>String(p.n)===String(n)))return;(m.mvp=m.mvp||{})[t]=String(n);d.save();new ActionLog(m).add(m.cur||0,{k:'mvp',t,n:String(n)});d.render();const b=document.getElementById('mvp-'+t+'-'+n);if(b)b.focus()}
+  static finAsk(d, reason) {const m=ScorerView.cur(d);if(!m||m.fin)return;d.ui.mfq={id:m.id,reason:reason||(d.matchWinner(m)?'win':null)};d.render();const b=document.getElementById('fm-c');if(b)b.focus()}
+  static finPick(d, r) {const q=d.ui.mfq;if(!q)return;q.reason=r;d.render();const b=document.getElementById('fm-r-'+r);if(b)b.focus()}
+  static finCancel(d) {d.ui.mfq=null;d.render()}
+  static finConfirm(d) {const q=d.ui.mfq,m=q&&d.lib.scoreMatches.find(x=>x.id===q.id);if(!m||m.fin||!q.reason)return;const r=q.reason;if(r==='win'&&!d.matchWinner(m))return;if(r==='time'&&!new RuleSet(m.rule||{}).timeLimit())return;
+    const w=d.finWinner(m,r);m.fin={ts:Date.now(),reason:r,w,sets:d.finSets(m).map(x=>[x.a,x.b,x.done?1:0])};m.res=m.res||{};if(w)m.res.winner=w;else delete m.res.winner;d.ui.mfq=null;
+    if(r==='susp'){const ci=m.cur||0,x=d.state(m,ci).pts;(m.rem=m.rem||[]).push({ts:Date.now(),set:ci,sc:[x.a,x.b],t:null,text:'Match suspended: court unavailable. No point is awarded to any team. To be replayed another day.',auto:'susp'})}
+    d.save();new ActionLog(m).add(m.cur||0,{k:'fin',reason:r,w,sets:m.fin.sets});d.openSign(m.id)}
+  static finReopen(d) {const m=ScorerView.cur(d);if(!m||!m.fin||m.fin.signed||Object.keys(m.sigE||{}).length)return;delete m.fin;if(m.res)delete m.res.winner;if(m.rem){m.rem=m.rem.filter(r=>r.auto!=='susp');if(!m.rem.length)delete m.rem}d.save();new ActionLog(m).add(m.cur||0,{k:'finreopen'});d.openBoard(m.id)}
+  static finish(d) {const m=ScorerView.cur(d);if(!m||!m.fin||m.fin.signed||!Match.signaturesRequired().every(k=>m.sigE&&m.sigE[k])||!d.mvpDone(m))return;m.fin.signed=Date.now();d.save();new ActionLog(m).add(m.cur||0,{k:'signed'});d.render();scrollTo(0,0)}
 
   tabs() { return [['matches', 'Matches'], ['tournaments', 'Tournaments'], ['rules', 'Rules'], ['settings', 'Settings']]; }
   settingsGroups() { return ['app', 'org', 'bak']; }
