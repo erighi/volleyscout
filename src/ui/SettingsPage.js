@@ -19,7 +19,7 @@ class SettingsPage {
   static lvlHead(title, open) {
     open = !!open;
     const cur=(Settings.levels().find(x=>x[0]===Settings.level())||Settings.levels()[0])[1];
-    return `<div class="row sp" style="align-items:center"><b>${title}</b><div class="row" style="gap:6px;align-items:center"><span class="mut" style="font-size:13px">${cur}</span><button aria-label="Scouting level, now ${cur}" aria-haspopup="menu" aria-expanded="${open}" onclick="toggleLM()" style="min-height:40px;min-width:40px;padding:0 8px">${SettingsPage.cog()}</button></div></div>${open?SettingsPage.lvlMenu()+SettingsPage.layoutPick():''}`;
+    return `<div class="row sp" style="align-items:center"><b>${title}</b><div class="row" style="gap:6px;align-items:center"><span class="mut" style="font-size:13px">${cur}</span><button aria-label="Scouting level, now ${cur}" aria-haspopup="menu" aria-expanded="${open}" onclick="Coach.toggleLM()" style="min-height:40px;min-width:40px;padding:0 8px">${SettingsPage.cog()}</button></div></div>${open?SettingsPage.lvlMenu()+SettingsPage.layoutPick():''}`;
   }
 
   /** the scouting level menu (Basic, Enhanced, and Expert which is not there yet) */

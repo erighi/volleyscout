@@ -1,6 +1,6 @@
 /* legacy pieces for SetPlay (domain), moved from legacy.js in 1.65.6, text unchanged. They leave one by one; the file is deleted when empty. Load order: see index.html. */
 function rallyDone(m,prevServing){if(prevServing!==curLU(m,m.n).serving)autoLib(m)}
-function setWin(m,si,x,y){return SetPlay.coachWinner(setRule(m,si),x,y,ruleMin(ruleOf(m))?()=>timeLeft(m):null)}
+function setWin(m,si,x,y){return SetPlay.coachWinner(setRule(m,si),x,y,ruleMin(ruleOf(m))?()=>CoachView.timeLeft(cvDep(),m):null)}
 function point(t,type){const m=get(S.cur);if(m.done)return;const sv0=curLU(m,m.n).serving;m.log.push({t,type,s:m.n});rallyDone(m,sv0);save();render()}
 const autoServe=(m,si)=>{m.sv=m.sv||{};const f=SetPlay.firstServerOf(m.sv,si,()=>ruleOf(m).sets.length);if(f)m.sv[si]=f};
 function setPd(){const m=get(S.cur);if(!m)return;S.pd=m.id+':'+m.n;render()}
@@ -10,7 +10,7 @@ const curSet=m=>SetPlay.viewedSet(m,S.setv);
 const setReady=(m,si)=>SetPlay.isReady(m,si);
 function startSet(){const m=get(S.cur);{const ev=sysEval(m,(m.st[m.n]||[]).map(id=>m.lu.h.some(x=>x.pid===id)?id:null));if(!f5s(m,m.n)&&ev.state==='bad'&&!confirm('The line-up does not match the '+m.sys+' system. Start the set anyway?'))return}if(ruleMin(ruleOf(m))&&!tmOf(m)){m.tm={acc:0,run:Date.now()};save()}m.ss=m.ss||{};m.ss[m.n]=true;if(alOf(m).on&&!m.log.some(e=>e.s===m.n)&&!(m.sb||[]).some(x=>x.s===m.n)){autoLib(m)}save();S.mt='scout';S.pv='cur';S.pick=null;render();scrollTo(0,0)}
 const setStarted=(m,si)=>SetPlay.isStarted(m,si);
-function clearSet(){const m=get(S.cur);if(setStarted(m,curSet(m)))return;m.st[curSet(m)]=[null,null,null,null,null,null];reAuto(m,curSet(m));save();S.pick=null;render()}
+function clearSet(){const m=get(S.cur);if(setStarted(m,curSet(m)))return;m.st[curSet(m)]=[null,null,null,null,null,null];CoachView.reAuto(cvDep(),m,curSet(m));save();S.pick=null;render()}
 const setBusy=(m,si)=>SetPlay.isBusy(m,si);
 const canResetSet=(m,si)=>SetPlay.canReset(m,si);
 function resetSet(si){const m=get(S.cur);if(!m||si==null)si=m.n;if(!canResetSet(m,si))return;

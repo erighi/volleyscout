@@ -9,7 +9,7 @@ function addMatch(){
   const A=ensureTeam(n);
   const m={id:Date.now().toString(36),home:my.name,away:A.name,hid:my.id,aid:A.id,lu:{h:L.map(p=>({pid:p.id,name:p.name,num:p.num,role:p.role})),a:[]},fmt,rule:copy(getRule(fmt)),event:'',date:v('f-d')||new Date().toISOString().slice(0,10),n:0,done:false,log:[],notes:'',st:{},al:{on:true,role:'Middle blocker',lib:''}};
   if(tid)m.tid=tid;
-  S.m.unshift(m);save();S.form=false;S.nf=null;S.ntn=null;open_(m.id)}
+  S.m.unshift(m);save();S.form=false;S.nf=null;S.ntn=null;Coach.open_(m.id)}
 function finish(){const m=get(S.cur);m.done=!m.done;save();render()}
 function del(id){if(confirm('Delete this match and its data?')){S.m=S.m.filter(m=>m.id!==id);S.cur=null;save();render()}}
 function tally(m){const r={h:{},a:{}};m.log.forEach(e=>{r[e.t][e.type]=(r[e.t][e.type]||0)+1});return r}
