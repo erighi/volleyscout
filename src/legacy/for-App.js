@@ -3,7 +3,7 @@ const VER=App.versionHtml();
 Feedback.load();
 function renderCoach(){
   const m=S.cur&&get(S.cur);
-  document.getElementById('app').innerHTML=(m?matchView(m):S.tab==='stats'?statsView():S.tab==='settings'?settingsView():S.tab==='teams'||S.tab==='opps'?teamsView():listView())+VER;
+  document.getElementById('app').innerHTML=(m?CoachView.matchView(cvDep(),m):S.tab==='stats'?CoachView.statsView(cvDep()):S.tab==='settings'?settingsView():S.tab==='teams'||S.tab==='opps'?CoachView.teamsView(cvDep()):CoachView.listView(cvDep()))+VER;
   ['matches','teams','stats','settings'].forEach(t=>{const b=document.getElementById('t-'+t);if((S.tab===t||(t==='teams'&&S.tab==='opps'))&&!m)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});nrStatus();applyFx()}
 const NAV_COACH=App.navHtml('coach');
 const NAV_SCORER=App.navHtml('scorer');

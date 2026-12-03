@@ -23,7 +23,7 @@ function subIn(pid){const m=get(S.cur);if(m.done||!S.sb||!S.sb.out)return;const 
   if(S.sb.em){const msg=emCheck(m,S.sb.out,pid,r);if(msg){alert(msg);return}pushSub(m,S.sb.out,pid,false,r,true);S.sb=null;S.pm=null;save();render();return}
   if(!libSwap(m,S.sb.out,pid,r)){const msg=subCheck(m,m.n,S.sb.out,pid);if(msg){alert(msg);return}if(subsUsed(m,m.n)>=ruleSub(ruleOf(m))){alert('All substitutions for this set are used.');return}}else{const msg=libCheck(m,m.n,S.sb.out,pid);if(msg){alert(msg);return}}
   pushSub(m,S.sb.out,pid,false,r);S.sb=null;S.pm=null;save();render()}
-const libsOf=m=>m.lu.h.filter(x=>x.role==='Libero').sort(byNum);
+const libsOf=m=>m.lu.h.filter(x=>x.role==='Libero').sort(CoachView.byNum);
 const alOf=m=>Object.assign({on:false,role:'Middle blocker',lib:''},m.al||{});
 function setAL(k,v){const m=get(S.cur);m.al=alOf(m);m.al[k]=k==='on'?!!v:v;save();render()}
 const libSwap=(m,out,inn,r)=>{const rl=curLU(m,m.n).rl,eo=m.lu.h.find(x=>x.pid===out),ei=m.lu.h.find(x=>x.pid===inn);return SubstitutionRules.isLiberoSwap(rl[out]||(eo&&eo.role),r||(ei&&ei.role))};
