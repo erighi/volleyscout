@@ -344,6 +344,11 @@ Not part of it: the grade settings screen and its saving (`saveScale`, `resetSca
 **ScorerView, slice 7b** (migrated in 1.66.5, views): the remark, MVP and end-of-match actions. `static remAsk(d)`, `remWho(d, t)`, `remCancel(d)`, `remConfirm(d)` (were `scRemAsk`, `scRemWho`, `scRemCancel`, `scRemConfirm`), `mvp(d, t, n)` (`scMvp`), `finAsk(d, reason)`, `finPick(d, r)`, `finCancel(d)`, `finConfirm(d)`, `finReopen(d)`, `finish(d)` (`scFinAsk`, `scFinPick`, `scFinCancel`, `scFinConfirm`, `scFinReopen`, `scFinish`). `d` adds `openBoard(id)`. The log entries use `new ActionLog(m).add(...)`; the time-limit check uses `new RuleSet(rule).timeLimit()` and the signatures list `Match.signaturesRequired()`. `for-ScorerView.js` keeps the one-line wrappers with the old names. `FINREQ`, `mvpNeeded`, `mvpDone`, `mvpTxt` and `scFinTxt`, `scFinWinner`, `scFinSets` stay in `for-Match.js`. The scoring actions that change the screen are now all in `ScorerView`; what is left of the ScorerView work is moving the wrappers' callers (the onclick strings) to the class methods.
 
 
+**CoachActions** (new in 1.66.15, views): what the coach's buttons do: each action changes the data, saves it and draws the page again; the forms read their fields from the page. Static methods that get `d` (what the old code still owns: `{S, TMB, render, saveP, saveT}`) as first parameter; the page calls them through the `Coach` object in `src/legacy/for-CoachView.js`.
+* team: `addTeam(d)`, `delTeam(d)`, `openTeam(d, id)`, `toggleMine(d)`, `renameTeam(d)`
+* player: `editPlayer(d, id)`, `shareIn(d, id)`, `archivePlayer(d, id, on)`, `savePlayer(d)`, `delPlayer(d, id)`
+* role pickers: `pfChg()`, `prefSlots(cur)`, `roleOptsHtml(ed, tid)` (no `d`)
+
 ### app
 
 **UiState** (migrated in 1.64.0): Transient screen state: the open screen and tab, selections, open dialogs and forms, the pick in progress. Nothing here is saved and nothing here is data. Plain fields, with these methods for code that works with names.
