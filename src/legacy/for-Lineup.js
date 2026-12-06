@@ -28,11 +28,8 @@ function sysCheck(m,ok){const ev=sysEval(m,ok);if(ev.state==='off')return'';
   return`<div class="card" style="border-color:var(--bad);border-width:2px"><b>Line-up does not match the ${esc(m.sys)} system.</b>${ev.bad.map(b=>{const e=ev.es[b.i];return`<div style="margin-top:4px">P${b.i+1} ${e.num?'#'+esc(e.num)+' ':''}${esc(e.name)}: ${e.role?esc(e.role):'no role set'}, expected ${RN[b.exp].toLowerCase()}.</div>`}).join('')}<div class="mut" style="margin-top:8px">Going anticlockwise round the pie (P1, P2, P3 to P6) the roles repeat ${rule}, from any starting position. So the middle blockers sit opposite each other, the outside hitters sit opposite each other, and ${m.sys==='5-1'?'the setter sits opposite the opposite':'the two setters sit opposite each other'}. Fix the roles on the Roster tab or move the players.</div></div>`}
 const f5=(set,t)=>Lineup.fiveInSet(set,t);
 const lineupDone=m=>{const x=m.sets&&m.sets[m.cur||0];return !!(x&&['a','b'].every(t=>Lineup.complete(x.lu[t],f5(x,t)))&&(x.on||['a','b'].every(t=>capNum(m,t,x)!=null)))};
-function openLineup(id){const m=S.sm.find(x=>x.id===id);if(!m)return;bset(m);S.sx=null;S.ts=null;S.rx=null;S.bp=null;S.mv={id,step:'lineup'};render();scrollTo(0,0)}
-function bpPick(t,p){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||bset(m).on||(p===6&&f5(bset(m),t)))return;S.bp={t,p};render()}
-function bpFive(t){const m=S.sm.find(x=>x.id===S.mv.id);if(!m||!m.rule||!ruleFive(m.rule))return;const set=bset(m);if(set.on)return;
-  set.f5=set.f5||{a:false,b:false};set.f5[t]=!set.f5[t];if(set.f5[t]){set.lu[t][5]=null;if(S.bp&&S.bp.t===t&&S.bp.p===6)S.bp=null}saveSM();render()}
-function bpPlace(n){const m=S.sm.find(x=>x.id===S.mv.id),set=bset(m),{t,p}=S.bp;if(set.on)return;
-  set.lu[t]=set.lu[t].map(x=>x===n?null:x);set.lu[t][p-1]=n;
-  const nx=Lineup.nextEmptyAfter(set.lu[t],p,f5(set,t));S.bp=nx?{t,p:nx}:null;saveSM();if(lineupDone(m)){S.bp=null;S.mv.step='board';render();scrollTo(0,0);return}render()}
-function bpClear(){const m=S.sm.find(x=>x.id===S.mv.id),set=bset(m),{t,p}=S.bp;if(set.on)return;set.lu[t][p-1]=null;saveSM();render()}
+function openLineup(id){ScoreLineup.openLineup(slDep(),id)}
+function bpPick(t,p){ScoreLineup.bpPick(slDep(),t,p)}
+function bpFive(t){ScoreLineup.bpFive(slDep(),t)}
+function bpPlace(n){ScoreLineup.bpPlace(slDep(),n)}
+function bpClear(){ScoreLineup.bpClear(slDep())}

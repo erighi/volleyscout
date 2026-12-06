@@ -28,25 +28,12 @@ function luHtml(m,s){const lk=matchBusy(m),lkr=!canRoleEdit(m),inj=injured(m),L=
 const teamSigned=(m,t)=>new Roster(m).signed(t);
 const teamDone=(m,t)=>new Roster(m).done(t);
 const rosterDone=m=>new Roster(m).bothDone();
-function rxNext(){const x=S.rx,m=x&&S.sm.find(q=>q.id===x.id);if(!m)return;const t=x.pv,o=oppT(t);x.pv=null;
-  if(rosterDone(m)){S.rx=null;openToss(m.id);return}
-  if(!teamDone(m,o))x.t=o;scrollTo(0,0);render()}
+function rxNext(){ScoreSteps.rxNext(ssDep())}
 /* ===== Roster step (one team at a time) ===== */
-function rxSide(m,t){return new Roster(m).editorRows(t)}
-function openRoster(id,t){const m=S.sm.find(x=>x.id===id);if(!m)return;S.sg=null;S.sx=null;S.ts=null;S.mv={id,step:'roster'};
-  const tt=t||(S.rx&&S.rx.id===id?S.rx.t:null)||(teamReady(m.a)&&!teamReady(m.b)?'b':'a');
-  S.rx={id,t:tt,a:rxSide(m,'a'),b:rxSide(m,'b')};render();scrollTo(0,0)}
-function syncRx(){const x=S.rx,g=i=>document.getElementById(i);if(!x)return;const t=x.t;if(!g('rx-'+t+'-0-n'))return;
-  x[t].pl=x[t].pl.map((p,i)=>({n:g('rx-'+t+'-'+i+'-n').value,name:g('rx-'+t+'-'+i+'-m').value}));x[t].lb=x[t].lb.map((p,i)=>({n:g('rx-'+t+'-L'+i+'-n').value,name:g('rx-'+t+'-L'+i+'-m').value}));
-  const r=document.querySelector('input[name="rx-'+t+'-cap"]:checked');x[t].cap=r?+r.value:-1}
-function commitTeam(ask){syncRx();const x=S.rx,m=S.sm.find(q=>q.id===x.id);if(!m)return false;if(editLocked(m,'roster')){alert('The set has started, so the rosters can no longer be changed.');return false}const t=x.t,nm=m[t].name;
-  const r=Roster.build(x[t],nm);if(r.error){alert(r.error);return false}const L=r.list;
-  if(ask&&teamReady({pl:L})&&!L.some(p=>p.lib)&&!confirm(nm+' has no libero. Continue without one?'))return false;
-  if(new Roster(m).replace(t,L))alert(nm+': the roster changed, so its signature was removed. Please sign again.');saveSM();x[t]=rxSide(m,t);return true}
-function rxTeam(t){const x=S.rx;if(!x||x.t===t)return;if(!commitTeam(false))return;x.t=t;render();scrollTo(0,0)}
-function saveRoster(){const x=S.rx,m=x&&S.sm.find(q=>q.id===x.id);if(!m)return;if(!commitTeam(true))return;const t=x.t,o=t==='a'?'b':'a';
-  if(rosterDone(m)){S.rx=null;openToss(m.id);return}
-  if(teamReady(m[t])&&!teamSigned(m,t)){alert(m[t].name+' roster saved. Now the team signs below.');render();return}
-  if(teamDone(m,t)&&!teamDone(m,o)){alert(m[t].name+' roster saved. Now enter the '+m[o].name+' roster.');x.t=o;render();scrollTo(0,0);return}
-  alert(m[t].name+' roster saved. It is complete with at least 6 players and a captain.');render()}
+function rxSide(m,t){return ScoreSteps.rxSide(ssDep(),m,t)}
+function openRoster(id,t){ScoreSteps.openRoster(ssDep(),id,t)}
+function syncRx(){ScoreSteps.syncRx(ssDep())}
+function commitTeam(ask){return ScoreSteps.commitTeam(ssDep(),ask)}
+function rxTeam(t){ScoreSteps.rxTeam(ssDep(),t)}
+function saveRoster(){ScoreSteps.saveRoster(ssDep())}
 const teamReady=t=>Roster.isReady(t),rosterReady=m=>new Roster(m).bothReady();

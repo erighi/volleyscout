@@ -5,7 +5,6 @@ function point(t,type){const m=get(S.cur);if(m.done)return;const sv0=curLU(m,m.n
 const autoServe=(m,si)=>{m.sv=m.sv||{};const f=SetPlay.firstServerOf(m.sv,si,()=>ruleOf(m).sets.length);if(f)m.sv[si]=f};
 function setPd(){const m=get(S.cur);if(!m)return;S.pd=m.id+':'+m.n;render()}
 function endSet(){const m=get(S.cur);if(m.n<ruleOf(m).sets.length-1){m.n++;autoServe(m,m.n)}S.sb=null;S.pm=null;S.mt='set';S.setv=null;S.pick=null;S.pv='cur';save();render();scrollTo(0,0)}
-function note(v){get(S.cur).notes=v;save()}
 const curSet=m=>SetPlay.viewedSet(m,S.setv);
 const setReady=(m,si)=>SetPlay.isReady(m,si);
 function startSet(){const m=get(S.cur);{const ev=sysEval(m,(m.st[m.n]||[]).map(id=>m.lu.h.some(x=>x.pid===id)?id:null));if(!f5s(m,m.n)&&ev.state==='bad'&&!confirm('The line-up does not match the '+m.sys+' system. Start the set anyway?'))return}if(ruleMin(ruleOf(m))&&!tmOf(m)){m.tm={acc:0,run:Date.now()};save()}m.ss=m.ss||{};m.ss[m.n]=true;if(alOf(m).on&&!m.log.some(e=>e.s===m.n)&&!(m.sb||[]).some(x=>x.s===m.n)){autoLib(m)}save();S.mt='scout';S.pv='cur';S.pick=null;render();scrollTo(0,0)}
@@ -24,9 +23,7 @@ function resetBtn(m,si){const n=si+1;
 function reopenSet(){const m=get(S.cur);if(m.n<1||m.done||setBusy(m,m.n))return;m.n--;S.setv=null;S.pick=null;S.sb=null;S.pv='cur';S.mt='scout';save();render();scrollTo(0,0)}
 function reopenBtn(m){if(m.n<1||m.done||setBusy(m,m.n))return'';return`<div class="card"><b>Closed set ${m.n} by mistake?</b><div class="mut">Reopen it to carry on scoring. The set ${m.n+1} setup is kept.</div><div style="margin-top:10px"><button onclick="reopenSet()">Reopen set ${m.n}</button></div></div>`}
 function bset(m){return SetPlay.current(m)}
-function startSetS(){const m=S.sm.find(x=>x.id===S.mv.id),set=bset(m);if(set.on)return;if(!lineupDone(m)){alert('Both teams need a full line-up: six players, or five where a team plays with five.');return}
-  if(!confirm('Start set '+(m.cur+1)+' now? The start time is recorded, and the match details, rosters, toss and line-up are locked.'))return
-  set.on=true;set.t0=Date.now();scLog(m,m.cur||0,{k:'start'});S.bp=null;S.mv.step='board';saveSM();render();scrollTo(0,0)}
+function startSetS(){ScoreLineup.startSetS(slDep())}
 const scSc=(m,i)=>{const x=scState(m,i);return[x.pts.a,x.pts.b]};
 function scWinner(m,i){const set=m.sets&&m.sets[i];if(!set||!set.on||set.end)return null;const{win,hard}=scSetRule(m,i);return SetPlay.winner(scState(m,i).pts,win,hard)}
 const scCnt=(set,k,t)=>SetPlay.count(set,k,t);

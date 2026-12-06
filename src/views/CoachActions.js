@@ -45,4 +45,32 @@ class CoachActions {
   static prefSlots(cur) {return`<div id="pf-box">${[0,1,2,3,4,5].map(i=>`<div class="row" id="pf-row${i}" style="margin-top:6px;flex-wrap:nowrap;align-items:center${i>cur.length?';display:none':''}"><span class="mut" style="width:64px;flex:none">${Fmt.ordinal(i)}</span><select id="pf-s${i}" class="pf-r" aria-label="${Fmt.ordinal(i)} preferred role" style="flex:1" onchange="Coach.pfChg()"><option value="">${i?'None':'Choose a role'}</option>${Player.roles().map(r=>`<option${cur[i]===r?' selected':''}>${r}</option>`).join('')}</select></div>`).join('')}</div>`}
   /** the role options of the player form: first preference, none, then the roles; `ed` is the player being edited */
   static roleOptsHtml(ed, tid) {const pf=ed?new Player(ed).preferences():[],er=ed?new Player(ed).role(tid):'';return`<option value="__pref"${ed?'':' selected'}>${pf[0]?'First preference ('+Html.esc(pf[0])+')':'First preference (none set)'}</option><option value=""${ed&&!er?' selected':''}>None</option>${Player.roles().map(r=>`<option${ed&&er===r?' selected':''}>${r}</option>`).join('')}`}
+  /* matches and tournaments (slice 7, 1.66.16) */
+  static addMatch(d) {
+  const v=id=>document.getElementById(id).value.trim(),sel=document.getElementById('f-t'),my=(sel&&d.S.t.find(t=>t.id===sel.value))||d.myTeam();
+  const n=v('f-a');if(!n){alert('Enter the opponent name.');return}
+  if(d.myTeams().some(t=>t.name.toLowerCase()===n.toLowerCase())){alert('The opponent must be a different team.');return}
+  const L=d.nrSel(),fmt=v('f-f'),msg=CoachView.over(d,{rule:d.getRule(fmt)},L);
+  if(msg){alert(msg+' Untick some players or switch to Local tournament.');return}
+  let tid='';{const ts=v('f-tn');if(ts==='__new'){const tn=v('f-tnn');if(!tn){alert('Enter the tournament name.');return}tid=d.newTn(tn,fmt,[my.id]).id}else tid=ts||''}
+  const A=d.ensureTeam(n);
+  const m={id:Date.now().toString(36),home:my.name,away:A.name,hid:my.id,aid:A.id,lu:{h:L.map(p=>({pid:p.id,name:p.name,num:p.num,role:p.role})),a:[]},fmt,rule:d.copy(d.getRule(fmt)),event:'',date:v('f-d')||new Date().toISOString().slice(0,10),n:0,done:false,log:[],notes:'',st:{},al:{on:true,role:'Middle blocker',lib:''}};
+  if(tid)m.tid=tid;
+  d.S.m.unshift(m);d.save();d.S.form=false;d.S.nf=null;d.S.ntn=null;CoachView.open_(d,m.id)}
+  static finish(d) {const m=CoachView.get(d,d.S.cur);m.done=!m.done;d.save();d.render()}
+  static del(d, id) {if(confirm('Delete this match and its data?')){d.S.m=d.S.m.filter(m=>m.id!==id);d.S.cur=null;d.save();d.render()}}
+  static note(d, v) {CoachView.get(d,d.S.cur).notes=v;d.save()}
+  static setTnTeam(d, id, tm, on) {const t=d.TNB.find(id);if(!t)return;const all=d.S.m.filter(m=>m.tid===id);d.TNB.setTeams(id,d.TNB.wrap(t).teamsAfter(tm,on,d.S.t.map(x=>x.id),all.map(m=>m.hid)));d.saveTn();d.render()}
+  static tnPick(d, v) {document.getElementById('f-tnn').style.display=v==='__new'?'block':'none';const f=d.tnFmt(v),el=document.getElementById('f-f');if(f&&el){el.value=f}
+  const t=d.S.tn.find(x=>x.id===v),ids=t?d.tnTeams(t):[],ft=document.getElementById('f-t');
+  if(ft&&ids.length&&!ids.includes(ft.value)){d.S.nt=ids[0];d.S.nf={a:document.getElementById('f-a').value,f:document.getElementById('f-f').value,d:document.getElementById('f-d').value,tn:v};d.render();return}
+  d.nrStatus()}
+  static setTnFmt(d, id, v) {if(!d.TNB.find(id))return;const old=d.TNB.setRule(id,v);
+  if(v&&old&&v!==old)d.S.m.forEach(m=>{if(m.tid===id&&!d.matchBusy(m)&&d.ruleOf(m).id===old){m.fmt=v;m.rule=d.copy(d.getRule(v))}});
+  d.save();d.saveTn();d.render()}
+  static addTn(d) {const n=document.getElementById('tn-n').value.trim();if(!n){alert('Enter a tournament name.');return}if(d.TNB.nameTaken(n)){alert('That tournament already exists.');return}const mts=d.myTeams(),teams=mts.length>1?[...document.querySelectorAll('.tn-tm:checked')].map(e=>e.value):mts.map(t=>t.id);if(!teams.length){alert('Choose the teams taking part.');return}d.newTn(n,(document.getElementById('tn-f')||{}).value,teams);d.S.tnform=false;d.render()}
+  static tnAddMatch(d, id, team) {d.S.ntn=id;d.S.nf=null;if(team)d.S.nt=team;d.S.form=true;d.S.tnform=false;d.render();scrollTo(0,0)}
+  static renameTn(d, id) {const t=d.S.tn.find(x=>x.id===id);if(!t)return;const n=prompt('Tournament name',t.name);if(n===null)return;const v=n.trim();if(!v)return;if(d.TNB.nameTaken(v,id)){alert('That tournament already exists.');return}d.TNB.rename(id,v);d.saveTn();d.render()}
+  static delTn(d, id) {const t=d.S.tn.find(x=>x.id===id);if(!t)return;{const k=d.tnTeamIds(t,d.S.m.filter(m=>m.tid===id)).length;if(!confirm('Delete the tournament “'+t.name+'”'+(k>1?' for all its '+k+' teams':'')+'? Its matches stay and move to “No tournament”.'))return}d.S.m.forEach(m=>{if(m.tid===id)delete m.tid});d.TNB.remove(id);d.save();d.saveTn();d.render()}
+  static setTn(d, v) {const m=CoachView.get(d,d.S.cur);if(v==='__new'){const n=(prompt('New tournament name','')||'').trim();if(!n){d.render();return}m.tid=d.newTn(n,d.ruleOf(m).id,m.hid?[m.hid]:undefined).id}else if(v){m.tid=v;const f=d.tnFmt(v);if(f&&!d.matchBusy(m)&&d.ruleOf(m).id!==f){m.fmt=f;m.rule=d.copy(d.getRule(f))}}else delete m.tid;d.save();d.render()}
 }

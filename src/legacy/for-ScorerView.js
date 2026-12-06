@@ -62,3 +62,11 @@ function scFinReopen(){ScorerView.finReopen(scDep())}
 function scFinish(){ScorerView.finish(scDep())}
 /* ===== Organiser (name or logo in the first cell of the sheet) ===== */
 Organiser.load();
+/* what the old code still owns, handed to ScoreForms (the score table's match form and tournament screens) */
+const sfDep=()=>({S:S,STB:STB,BOOK:BOOK,HDF:HDF,render:()=>render(),lockedM:(id,k)=>lockedM(id,k),saveSM:()=>saveSM(),saveStt:()=>saveStt(),openMatch:id=>openMatch(id),sttOf:id=>sttOf(id),sttRule:t=>sttRule(t),allRules:()=>allRules(),crumbs:(m,c)=>crumbs(m,c),editLocked:(m,k)=>editLocked(m,k),matchRO:m=>matchRO(m),boardStarted:m=>boardStarted(m),syncStt:()=>syncStt(),copy:x=>copy(x),getRule:k=>getRule(k),todayS:()=>todayS(),HD0:()=>HD0(),SX0:()=>SX0(),STD0:()=>STD0()});
+/* what the old code still owns, handed to ScoreSteps (the score table's roster step and toss step) */
+const ssDep=()=>({S:S,render:()=>render(),saveSM:()=>saveSM(),editLocked:(m,k)=>editLocked(m,k),tbLocked:m=>tbLocked(m),teamReady:t=>teamReady(t),teamSigned:(m,t)=>teamSigned(m,t),teamDone:(m,t)=>teamDone(m,t),rosterDone:m=>rosterDone(m),tossRes:ts=>tossRes(ts),oppT:t=>oppT(t)});
+/* what the old code still owns, handed to ScoreLineup (the score table's line-up step) */
+const slDep=()=>({S:S,render:()=>render(),saveSM:()=>saveSM(),bset:m=>bset(m),f5:(set,t)=>f5(set,t),lineupDone:m=>lineupDone(m),ruleFive:r=>ruleFive(r),scLog:(m,i,o)=>scLog(m,i,o)});
+/* what the old code still owns, handed to ScoreOutput (the score table's scoresheet and action log pages) */
+const soDep=()=>({S:S,render:()=>render(),scorerMatches:()=>scorerMatches(),crumbs:(m,k)=>crumbs(m,k),sheetHtml:m=>sheetHtml(m),scLogTxt:(m,e)=>scLogTxt(m,e),scLogText:m=>scLogText(m)});
